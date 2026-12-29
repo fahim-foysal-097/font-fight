@@ -15,6 +15,7 @@ import {
   renderUseCaseCompetition,
 } from './tests/perception-test.js';
 import {
+  renderShowcaseAutoMetrics,
   renderShowcaseLogos,
   renderShowcaseNumbers,
   renderShowcasePersonality,
@@ -325,6 +326,10 @@ export function renderBattleArena(container, { navigate }) {
       onReveal: () => {
         renderRail();
         renderSpecimenSection();
+        // Re-render auto metrics so A/B labels unmask too
+        const autoSec = document.getElementById('sec-ch11_auto');
+        const autoBody = autoSec?.children?.[1];
+        if (autoBody) renderShowcaseAutoMetrics(autoBody);
         toast('Identities revealed!', 'ok');
       },
     });
@@ -351,6 +356,7 @@ export function renderBattleArena(container, { navigate }) {
         ch08_usecase: renderShowcaseUseCases,
         ch09_ui: renderShowcaseUI,
         ch10_impression: renderShowcaseReveal,
+        ch11_auto: renderShowcaseAutoMetrics,
       };
       SHOWCASE_META.forEach((meta) => {
         arenaContent.appendChild(renderShowcaseShell(meta, showcaseRunners[meta.id]));

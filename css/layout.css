@@ -572,12 +572,16 @@
 .arena-shell[data-mobile-view="a"] .poster-pair,
 .arena-shell[data-mobile-view="a"] .glyph-card__pair,
 .arena-shell[data-mobile-view="a"] .mood-wall__row,
+.arena-shell[data-mobile-view="a"] .optical-pair-row,
+.arena-shell[data-mobile-view="a"] .metrics-pair-visual,
 .arena-shell[data-mobile-view="b"] .compare-grid,
 .arena-shell[data-mobile-view="b"] .specimen-hero-grid,
 .arena-shell[data-mobile-view="b"] .measure-grid,
 .arena-shell[data-mobile-view="b"] .poster-pair,
 .arena-shell[data-mobile-view="b"] .glyph-card__pair,
-.arena-shell[data-mobile-view="b"] .mood-wall__row {
+.arena-shell[data-mobile-view="b"] .mood-wall__row,
+.arena-shell[data-mobile-view="b"] .optical-pair-row,
+.arena-shell[data-mobile-view="b"] .metrics-pair-visual {
   grid-template-columns: 1fr;
 }
 

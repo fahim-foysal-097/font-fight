@@ -14,6 +14,13 @@ import {
   USE_CASES,
 } from './challenge-generator.js';
 import { googleFontsPageUrl } from './font-catalogue.js';
+import {
+  ensureFontReadyForMetrics,
+  measureFontMetrics,
+  renderMetricGuideCanvas,
+  SAMPLE_PANGRAM,
+  scoreAutomatedMetrics,
+} from './font-metrics.js';
 import { getDisplayLabel, isRevealed, persistSession, state } from './state.js';
 import { clear, h, icon, refreshIcons } from './utilities.js';
 
@@ -28,6 +35,7 @@ export const SHOWCASE_META = [
   { id: 'ch08_usecase', num: '08', short: 'Use', title: 'Twelve Briefs', subtitle: 'How each typeface shifts from horror to finance to minimalism.' },
   { id: 'ch09_ui', num: '09', short: 'UI', title: 'Interface Kit', subtitle: 'Nav bars, KPIs, errors, toasts, pricing, and buttons.' },
   { id: 'ch10_impression', num: '10', short: 'Info', title: 'Identities & Dossier', subtitle: 'Unmask both corners and inspect their metadata.' },
+  { id: 'ch11_auto', num: '11', short: 'Lab', title: 'Automated Optical Check', subtitle: 'Objective geometry and pixel measurements computed live in your browser.' },
 ];
 
 export function renderShowcaseReadability(body) {
@@ -520,4 +528,460 @@ export function renderShowcaseReveal(body, { onReveal }) {
     refreshIcons(body);
   };
   rerender();
+}
+
+export function renderShowcaseAutoMetrics(body) {
+  let activeRun = 0;
+  const run = async () => {
+    const token = ++activeRun;
+    clear(body);
+    body.appendChild(h('p', { className: 'mono muted', style: { margin: '0', fontSize: '0.76rem' } }, 'Loading exact cuts & measuring rendered glyphs on canvas…'));
+
+    const [loadedA, loadedB] = await Promise.all([
+      ensureFontReadyForMetrics(state.contestantA),
+      ensureFontReadyForMetrics(state.contestantB),
+    ]);
+    if (token !== activeRun) return;
+
+    const mA = measureFontMetrics(state.contestantA, { isLoaded: loadedA });
+    const mB = measureFontMetrics(state.contestantB, { isLoaded: loadedB });
+    const nameA = getDisplayLabel('A');
+    const nameB = getDisplayLabel('B');
+    const verdict = scoreAutomatedMetrics(mA, mB);
+    const labelFor = (w) => (w === 'A' ? nameA : w === 'B' ? nameB : null);
+
+    const winPill = (winner, { prefix = 'Winner', neutralText = null, tieText = 'Tie' } = {}) => {
+      if (neutralText) {
+        return h('span', { className: 'optical-win-pill optical-win-pill--neutral' }, neutralText);
+      }
+      if (winner === 'tie' || !winner) {
+        return h('span', { className: 'optical-win-pill optical-win-pill--tie' }, tieText);
+      }
+      return h(
+        'span',
+        { className: `optical-win-pill optical-win-pill--${winner.toLowerCase()}` },
+        `${prefix}: ${labelFor(winner)}`
+      );
+    };
+
+    const wonLabels = (side) =>
+      verdict.categories.filter((c) => c.winner === side).map((c) => c.label.toLowerCase());
+
+    const formatList = (items) => {
+      if (items.length === 0) return '';
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return `${items[0]} and ${items[1]}`;
+      return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+    };
+
+    const verdictSummary = verdict.winner === 'tie'
+      ? `Dead heat within ${verdict.diff} points (${verdict.winsA}–${verdict.winsB}, ${verdict.ties} ${verdict.ties === 1 ? 'tie' : 'ties'}). Pick whichever voice fits your layout.`
+      : (() => {
+          const lead = wonLabels(verdict.winner);
+          const leadText = lead.length ? `Leads on ${formatList(lead)}.` : 'Edges ahead on the weighted optical total.';
+          return `${leadText} Vertical span and ink density are style traits and not scored.`;
+        })();
+
+    clear(body);
+
+    // Fallback notice if either font isn't genuinely loaded in document.fonts
+    if (!mA.isLoaded || !mB.isLoaded) {
+      const missing = [];
+      if (!mA.isLoaded) missing.push(nameA);
+      if (!mB.isLoaded) missing.push(nameB);
+      body.appendChild(
+        h('div', { className: 'callout callout--err' },
+          `${missing.join(' and ')} did not report as loaded in the browser, so this verdict reflects the fallback face in that slot.`
+        )
+      );
+    }
+
+    // Automated Optical Winner Banner
+    body.appendChild(
+      h('div', { className: 'optical-verdict' },
+        h('div', { className: 'optical-verdict__main' },
+          h('div', { style: { minWidth: '0' } },
+            h('span', { className: 'optical-verdict__stamp' },
+              verdict.winner === 'tie' ? 'OPTICAL DRAW' : '★ AUTOMATED WINNER'
+            ),
+            h('h3', { className: 'optical-verdict__title' },
+              verdict.winner === 'tie' ? `${nameA} & ${nameB}` : labelFor(verdict.winner)
+            ),
+            h('p', { className: 'optical-verdict__reason' }, verdictSummary)
+          ),
+          h('div', { className: 'optical-verdict__scores' },
+            h('div', { className: `optical-vscore optical-vscore--a ${verdict.winner === 'A' ? 'is-winner' : ''}` },
+              h('span', { className: 'optical-vscore__name' }, nameA),
+              h('strong', { className: 'mono' }, `${verdict.totalA}`),
+              h('small', { className: 'mono' }, `${verdict.winsA} won`)
+            ),
+            h('div', { className: `optical-vscore optical-vscore--b ${verdict.winner === 'B' ? 'is-winner' : ''}` },
+              h('span', { className: 'optical-vscore__name' }, nameB),
+              h('strong', { className: 'mono' }, `${verdict.totalB}`),
+              h('small', { className: 'mono' }, `${verdict.winsB} won`)
+            )
+          )
+        ),
+        h('div', { className: 'optical-verdict__breakdown' },
+          verdict.categories.map((cat) =>
+            h('div', { className: 'optical-bchip' },
+              h('div', { className: 'optical-bchip__top' },
+                h('span', { className: 'mono' }, `${cat.label} (${cat.weight}%)`),
+                h('strong', {
+                  className: `mono optical-bchip__win ${cat.winner === 'A' ? 'is-a' : cat.winner === 'B' ? 'is-b' : ''}`,
+                }, cat.winner === 'tie' ? 'Tie' : labelFor(cat.winner))
+              ),
+              h('div', { className: 'optical-bchip__vals mono' },
+                h('span', null, `${cat.scoreA} vs ${cat.scoreB}`),
+                h('span', { style: { opacity: '0.72' } }, `${cat.rawA} / ${cat.rawB}`)
+              )
+            )
+          )
+        ),
+        h('div', { className: 'optical-verdict__foot' },
+          h('span', { className: 'mono', style: { fontSize: '0.68rem', opacity: '0.72' } },
+            verdict.winner === 'tie'
+              ? 'Weighted score out of 100 · Δ ≤ 1.5 counts as a draw.'
+              : `${labelFor(verdict.winner)} leads by ${verdict.diff} pts out of 100 (measured optics only, not aesthetic taste).`
+          ),
+          h('button', {
+            type: 'button',
+            className: 'btn btn--ghost btn--sm',
+            style: { color: 'var(--paper)', borderColor: 'rgba(244,239,230,0.4)' },
+            onClick: () => run(),
+          }, icon('refresh-cw'), 'Re-run')
+        )
+      )
+    );
+
+    const cardsWrap = h('div', { className: 'optical-grid' });
+
+    const metricCard = (title, desc, valA, valB, visualNode, { fullWidth = false, footnote = null, badge = null } = {}) =>
+      h('article', { className: `optical-card ${fullWidth ? 'optical-card--full' : ''}` },
+        h('div', { className: 'optical-card__head' },
+          h('div', { style: { minWidth: '0', display: 'grid', gap: '0.3rem', justifyItems: 'start' } },
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' } },
+              h('h3', { className: 'optical-card__title' }, title),
+              badge
+            ),
+            h('p', { className: 'optical-card__desc' }, desc)
+          ),
+          h('div', { className: 'optical-card__stats' },
+            h('div', { className: 'optical-stat optical-stat--a' },
+              h('span', { className: 'optical-stat__label' }, nameA),
+              h('strong', { className: 'mono' }, valA)
+            ),
+            h('div', { className: 'optical-stat optical-stat--b' },
+              h('span', { className: 'optical-stat__label' }, nameB),
+              h('strong', { className: 'mono' }, valB)
+            )
+          )
+        ),
+        visualNode,
+        footnote ? h('div', { className: 'mono muted', style: { fontSize: '0.66rem' } }, footnote) : null
+      );
+
+    // 1. x-Height Ratio — true measured Canvas guides on shared baseline & scale
+    const xHeightNote = (mA.isAllCapsLike || mB.isAllCapsLike)
+      ? `Note: ${[mA.isAllCapsLike ? nameA : null, mB.isAllCapsLike ? nameB : null].filter(Boolean).join(' & ')} ${mA.isAllCapsLike && mB.isAllCapsLike ? 'appear' : 'appears'} all-caps or unicase (x ≈ H).`
+      : null;
+
+    cardsWrap.appendChild(
+      metricCard(
+        'x-Height Ratio',
+        'Height of lowercase “x” compared to capital “H”. Both stages share the exact same scale and baseline.',
+        mA.xHeightRatio != null ? `${mA.xHeightRatio}%` : '—',
+        mB.xHeightRatio != null ? `${mB.xHeightRatio}%` : '—',
+        h('div', { className: 'optical-visual optical-pair-row' },
+          ['A', 'B'].map((slot) => {
+            const isA = slot === 'A';
+            const f = isA ? state.contestantA : state.contestantB;
+            const otherF = isA ? state.contestantB : state.contestantA;
+            const m = isA ? mA : mB;
+            const om = isA ? mB : mA;
+            const accent = isA ? '#E63B1E' : '#1B4DFF';
+            return h('div', { className: `optical-guide-stage cmp-${slot.toLowerCase()}` },
+              h('span', { className: `optical-corner-tag optical-corner-tag--${slot.toLowerCase()}` }, slot),
+              renderMetricGuideCanvas(f, otherF, m, om, { mode: 'xheight', accent })
+            );
+          })
+        ),
+        { footnote: xHeightNote, badge: winPill(verdict.byId.xheight?.winner, { prefix: 'Wins' }) }
+      )
+    );
+
+    // 2. Vertical Span — neutral style trait (compact vs airy)
+    const spanBadge = verdict.spanTrait.compact === 'tie'
+      ? winPill(null, { neutralText: 'Style trait · Similar span' })
+      : winPill(null, { neutralText: `More compact: ${labelFor(verdict.spanTrait.compact)}` });
+
+    cardsWrap.appendChild(
+      metricCard(
+        'Vertical Span (em)',
+        'Distance from the top of “h” to the bottom of “p” relative to font size. Taller spans need more line-height.',
+        mA.verticalSpanEm != null ? `${mA.verticalSpanEm} em` : '—',
+        mB.verticalSpanEm != null ? `${mB.verticalSpanEm} em` : '—',
+        h('div', { className: 'optical-visual optical-pair-row' },
+          ['A', 'B'].map((slot) => {
+            const isA = slot === 'A';
+            const f = isA ? state.contestantA : state.contestantB;
+            const otherF = isA ? state.contestantB : state.contestantA;
+            const m = isA ? mA : mB;
+            const om = isA ? mB : mA;
+            const accent = isA ? '#E63B1E' : '#1B4DFF';
+            return h('div', { className: `optical-guide-stage cmp-${slot.toLowerCase()}` },
+              h('span', { className: `optical-corner-tag optical-corner-tag--${slot.toLowerCase()}` }, slot),
+              renderMetricGuideCanvas(f, otherF, m, om, { mode: 'span', accent })
+            );
+          })
+        ),
+        {
+          footnote: `Not scored · A: +${(mA.guides.hAscEm).toFixed(2)} / −${(mA.guides.pDescEm).toFixed(2)} em · B: +${(mB.guides.hAscEm).toFixed(2)} / −${(mB.guides.pDescEm).toFixed(2)} em`,
+          badge: spanBadge,
+        }
+      )
+    );
+
+    // 3. Horizontal Width — proportional ruler bar + identical 24px pangram lines
+    const maxSampleW = Math.max(mA.sampleWidthPx, mB.sampleWidthPx, 1);
+    const widthDelta = Math.round(Math.abs(mA.sampleWidthPx - mB.sampleWidthPx) * 10) / 10;
+    const widthPctA = Math.round((mA.sampleWidthPx / maxSampleW) * 1000) / 10;
+    const widthPctB = Math.round((mB.sampleWidthPx / maxSampleW) * 1000) / 10;
+    const widthNote = widthDelta <= 0.5
+      ? 'Practically identical horizontal footprint at 24px.'
+      : `${mA.sampleWidthPx < mB.sampleWidthPx ? nameA : nameB} is ${widthDelta}px (${Math.round((widthDelta / maxSampleW) * 1000) / 10}%) narrower across this line.`;
+
+    cardsWrap.appendChild(
+      metricCard(
+        'Horizontal Width (24px)',
+        'Total advance width of the same pangram at 24px. Tighter faces fit more words into navbars and narrow columns.',
+        `${mA.sampleWidthPx} px`,
+        `${mB.sampleWidthPx} px`,
+        h('div', { className: 'optical-visual', style: { display: 'grid', gap: '0.65rem' } },
+          h('div', { className: 'optical-ruler' },
+            [
+              { slot: 'A', label: nameA, px: mA.sampleWidthPx, pct: widthPctA },
+              { slot: 'B', label: nameB, px: mB.sampleWidthPx, pct: widthPctB },
+            ].map((row) =>
+              h('div', { className: 'optical-ruler__row' },
+                h('span', { className: 'mono muted', style: { fontSize: '0.66rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, row.label),
+                h('div', { className: 'score-bar-track' },
+                  h('div', { className: `score-bar-fill score-bar-fill--${row.slot.toLowerCase()}`, style: { width: `${row.pct}%` } })
+                ),
+                h('span', { className: 'mono', style: { fontSize: '0.7rem', textAlign: 'right' } }, `${row.pct}%`)
+              )
+            )
+          ),
+          ['A', 'B'].map((slot) =>
+            h('div', { className: `optical-width-line cmp-${slot.toLowerCase()}` },
+              h('span', { className: `optical-corner-tag optical-corner-tag--${slot.toLowerCase()}` }, slot),
+              h('span', { className: `optical-width-sample font-slot-${slot.toLowerCase()}` }, SAMPLE_PANGRAM)
+            )
+          )
+        ),
+        { fullWidth: true, footnote: widthNote, badge: winPill(verdict.byId.width?.winner, { prefix: 'Tighter' }) }
+      )
+    );
+
+    // 4. Ink Density — neutral style trait (heavier vs lighter)
+    const densityNote = (mA.inkDensityPct != null && mB.inkDensityPct != null)
+      ? `Not scored · Continuous alpha coverage inside tight ink bounds (48px — A: ${mA.densityBoxW}×${mA.densityBoxH}px, B: ${mB.densityBoxW}×${mB.densityBoxH}px).`
+      : null;
+    const densityBadge = verdict.densityTrait.heavier === 'tie'
+      ? winPill(null, { neutralText: 'Style trait · Similar weight' })
+      : winPill(null, { neutralText: `Darker ink: ${labelFor(verdict.densityTrait.heavier)}` });
+
+    cardsWrap.appendChild(
+      metricCard(
+        'Ink Density',
+        'Dark-pixel coverage inside the exact dashed bounding box around “Hamburgefonstiv”. Higher density reads heavier and darker.',
+        mA.inkDensityPct != null ? `${mA.inkDensityPct}%` : '—',
+        mB.inkDensityPct != null ? `${mB.inkDensityPct}%` : '—',
+        h('div', { className: 'optical-visual optical-pair-row' },
+          ['A', 'B'].map((slot) => {
+            const m = slot === 'A' ? mA : mB;
+            return h('div', { className: `optical-density-box cmp-${slot.toLowerCase()}` },
+              h('span', { className: `optical-corner-tag optical-corner-tag--${slot.toLowerCase()}` }, slot),
+              m.densityPreviewUrl
+                ? h('img', {
+                    src: m.densityPreviewUrl,
+                    alt: `Measured ink bounding box for ${getDisplayLabel(slot)}`,
+                    className: 'optical-density-img',
+                  })
+                : h('div', { className: `optical-density-word font-slot-${slot.toLowerCase()}` }, 'Hamburgefonstiv'),
+              h('div', { className: 'optical-density-meter' },
+                h('div', { className: 'score-bar-track' },
+                  h('div', { className: `score-bar-fill score-bar-fill--${slot.toLowerCase()}`, style: { width: `${Math.min(100, m.inkDensityPct || 0)}%` } })
+                ),
+                h('span', { className: 'mono muted', style: { fontSize: '0.64rem' } }, `${m.inkDensityPct ?? '—'}% ink`)
+              )
+            );
+          })
+        ),
+        { fullWidth: true, footnote: densityNote, badge: densityBadge }
+      )
+    );
+
+    // 5. Tabular Numerals — LEFT-ALIGNED so width mismatch is unmistakably visible at the right edge!
+    const describeTabular = (t) => {
+      if (t.inherentlyFixed) return 'Always fixed-width (prop & tabular match)';
+      if (t.switchedFromProp) return `Prop Δ ${t.propDiffPx}px → Tabular Δ ${t.diffPx}px`;
+      return `Prop Δ ${t.propDiffPx}px · Tabular Δ ${t.diffPx}px`;
+    };
+
+    cardsWrap.appendChild(
+      metricCard(
+        'Tabular Numerals',
+        'Compares “111111” and “888888” left-aligned with tabular-nums on. Both rows hit the dashed edge when supported.',
+        mA.tabular.supported ? 'Aligned' : `Δ ${mA.tabular.diffPx}px`,
+        mB.tabular.supported ? 'Aligned' : `Δ ${mB.tabular.diffPx}px`,
+        h('div', { className: 'optical-visual optical-pair-row' },
+          ['A', 'B'].map((slot) => {
+            const t = slot === 'A' ? mA.tabular : mB.tabular;
+            return h('div', { className: `optical-tabular-box tabular-on cmp-${slot.toLowerCase()}` },
+              h('span', { className: `optical-corner-tag optical-corner-tag--${slot.toLowerCase()}` }, slot),
+              h('div', {
+                className: `optical-tabular-stack font-slot-${slot.toLowerCase()} ${t.supported ? 'is-aligned' : 'is-uneven'}`,
+              },
+                h('span', { className: 'optical-tab-row' }, '111111'),
+                h('span', { className: 'optical-tab-row' }, '888888')
+              ),
+              h('span', { className: 'mono muted', style: { fontSize: '0.62rem', marginTop: '0.2rem', textAlign: 'center' } }, describeTabular(t))
+            );
+          })
+        ),
+        { badge: winPill(verdict.byId.tabular?.winner, { prefix: 'Wins' }) }
+      )
+    );
+
+    // 6. Weights / Italics / Variable Axes — reset fontVariationSettings so discrete weights render truthfully
+    const axisNote = (mA.hasCustomAxes || mB.hasCustomAxes)
+      ? 'Note: Custom variable slider values are active in specimen views; discrete weight chips below show native weight steps.'
+      : null;
+
+    cardsWrap.appendChild(
+      metricCard(
+        'Weights, Italics & VF',
+        'Available weights, italic cuts, and variable axes reported for each typeface (single-file uploads list 1 cut).',
+        `${mA.weightCount} wt · ${mA.hasItalic ? 'Ital' : 'No ital'}${mA.isVariable ? ` · VF(${mA.axisCount})` : ''}`,
+        `${mB.weightCount} wt · ${mB.hasItalic ? 'Ital' : 'No ital'}${mB.isVariable ? ` · VF(${mB.axisCount})` : ''}`,
+        h('div', { className: 'optical-visual optical-pair-row' },
+          ['A', 'B'].map((slot) => {
+            const f = slot === 'A' ? state.contestantA : state.contestantB;
+            const wts = Array.isArray(f.weights) && f.weights.length ? f.weights.slice(0, 6) : [400];
+            return h('div', { className: `optical-weights-box cmp-${slot.toLowerCase()}` },
+              h('span', { className: `optical-corner-tag optical-corner-tag--${slot.toLowerCase()}` }, slot),
+              h('div', { className: 'optical-weight-strip' },
+                wts.map((w) =>
+                  h('span', { className: `optical-weight-chip font-slot-${slot.toLowerCase()}` },
+                    h('span', { style: { fontWeight: String(w), fontStyle: 'normal', fontVariationSettings: 'normal' } }, 'Ag'),
+                    h('small', { className: 'mono muted' }, String(w))
+                  )
+                ),
+                f.italic
+                  ? h('span', { className: `optical-weight-chip font-slot-${slot.toLowerCase()}` },
+                      h('span', { style: { fontWeight: String(f.selectedWeight || 400), fontStyle: 'italic', fontVariationSettings: 'normal' } }, 'Ag'),
+                      h('small', { className: 'mono muted' }, 'ital')
+                    )
+                  : null
+              ),
+              f.variable && Array.isArray(f.axes) && f.axes.length
+                ? h('div', { className: 'mono muted', style: { fontSize: '0.6rem', textAlign: 'center', marginTop: '0.55rem' } },
+                    `Axes: ${f.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(' · ')}`
+                  )
+                : null
+            );
+          })
+        ),
+        { footnote: axisNote, badge: winPill(verdict.byId.family?.winner, { prefix: 'Wins' }) }
+      )
+    );
+
+    body.appendChild(cardsWrap);
+
+    // 7. Per-pair Lookalike Pixel Separation with live glyphs + exact normalized pixel-overlap silhouettes
+    const pairGrid = h('div', { className: 'metrics-pair-grid' });
+    const PAIR_TEXT = {
+      '0O': '0O',
+      '1Il': '1Il',
+      '5S': '5S',
+      '8B': '8B',
+      '6G': '6G',
+      '2Z': '2Z',
+    };
+    mA.pairScores.forEach((pA, i) => {
+      const pB = mB.pairScores[i];
+      const glyphTxt = PAIR_TEXT[pA.id] || pA.label;
+      const pw = verdict.pairWinners[i];
+      pairGrid.appendChild(
+        h('div', { className: 'metrics-pair-card' },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' } },
+            h('strong', { className: 'mono', style: { fontSize: '0.76rem' } }, pA.label),
+            winPill(pw, { prefix: 'Clearer', tieText: 'Tie' })
+          ),
+          h('div', { className: 'metrics-pair-visual' },
+            h('div', { className: 'metrics-pair-cell cmp-a', style: { borderRight: '1px dashed var(--rule)' } },
+              h('div', { className: 'metrics-pair-glyph font-slot-a', style: { color: 'var(--a-deep)' } }, glyphTxt),
+              pA.overlayUrl
+                ? h('img', {
+                    src: pA.overlayUrl,
+                    alt: `Overlap mask for ${pA.label} in ${nameA}`,
+                    className: 'metrics-pair-overlay',
+                  })
+                : null
+            ),
+            h('div', { className: 'metrics-pair-cell cmp-b' },
+              h('div', { className: 'metrics-pair-glyph font-slot-b', style: { color: 'var(--b-deep)' } }, glyphTxt),
+              pB.overlayUrl
+                ? h('img', {
+                    src: pB.overlayUrl,
+                    alt: `Overlap mask for ${pB.label} in ${nameB}`,
+                    className: 'metrics-pair-overlay',
+                  })
+                : null
+            )
+          ),
+          h('div', { className: 'metrics-mini-row' },
+            h('span', { className: 'mono muted', style: { fontSize: '0.68rem' } }, nameA),
+            h('span', { className: 'mono', style: { fontSize: '0.74rem', fontWeight: '600' } }, `${pA.diffPct}%`)
+          ),
+          h('div', { className: 'score-bar-track' },
+            h('div', { className: 'score-bar-fill score-bar-fill--a', style: { width: `${Math.min(100, pA.diffPct)}%` } })
+          ),
+          h('div', { className: 'metrics-mini-row', style: { marginTop: '0.2rem' } },
+            h('span', { className: 'mono muted', style: { fontSize: '0.68rem' } }, nameB),
+            h('span', { className: 'mono', style: { fontSize: '0.74rem', fontWeight: '600' } }, `${pB.diffPct}%`)
+          ),
+          h('div', { className: 'score-bar-track' },
+            h('div', { className: 'score-bar-fill score-bar-fill--b', style: { width: `${Math.min(100, pB.diffPct)}%` } })
+          )
+        )
+      );
+    });
+
+    body.appendChild(
+      h('div', { style: { display: 'grid', gap: '0.65rem' } },
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem' } },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' } },
+            h('strong', { style: { fontSize: '1.05rem' } }, 'Lookalike Glyph Separation'),
+            winPill(verdict.byId.lookalikes?.winner, { prefix: 'Wins' })
+          ),
+          h('span', { className: 'mono muted', style: { fontSize: '0.68rem' } },
+            `${nameA}: ${mA.glyphDistinctionAvg}% avg · ${nameB}: ${mB.glyphDistinctionAvg}% avg (shared baseline & scale · 0% = identical, 100% = disjoint)`
+          )
+        ),
+        h('div', { className: 'overlay-legend mono muted' },
+          h('span', null, h('i', { className: 'legend-dot', style: { background: '#1C1C1A' } }), 'overlap'),
+          h('span', null, h('i', { className: 'legend-dot', style: { background: '#E63B1E' } }), '1st glyph unique'),
+          h('span', null, h('i', { className: 'legend-dot', style: { background: '#1B4DFF' } }), '2nd glyph unique'),
+          h('span', null, h('i', { className: 'legend-dot', style: { background: '#137A48' } }), '3rd glyph (l)')
+        ),
+        pairGrid
+      )
+    );
+
+    refreshIcons(body);
+  };
+
+  run();
 }
