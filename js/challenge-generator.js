@@ -37,121 +37,132 @@ export const SPECIMEN_PRESETS = [
 ];
 
 export const READABILITY_COPY = {
-  heading: 'Small decisions in letterspacing shape entire pages.',
+  heading: 'It was the best of times, it was the worst of times.',
+  headingCredit: 'Charles Dickens, A Tale of Two Cities (1859)',
   shortPara:
-    'Good reading type rarely asks for applause. It gets out of the way, keeps a steady pulse across the line, and lets sentences carry their own weight from capital letter to period.',
+    'The studio was filled with the rich odour of roses, and when the light summer wind stirred amidst the trees of the garden, there came through the open door the heavy scent of the lilac, or the more delicate perfume of the pink-flowering thorn.',
+  shortCredit: 'Oscar Wilde, The Picture of Dorian Gray (1890)',
   longPara:
-    'Every reader builds a rhythm across a column of words. Instead of spelling characters one by one, the eye jumps in short bursts called saccades, latching onto outer shapes, ascenders, and descenders. When a typeface leaves awkward gaps or crushes similar forms together, the brain quietly slows down to double-check what it saw. You might not blame the font consciously—you just feel tired two paragraphs sooner than expected.',
+    'But, in a larger sense, we can not dedicate — we can not consecrate — we can not hallow — this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us — that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion — that we here highly resolve that these dead shall not have died in vain — that this nation, under God, shall have a new birth of freedom — and that government of the people, by the people, for the people, shall not perish from the earth.',
+  longCredit: 'Abraham Lincoln, Gettysburg Address (1863)',
   densePara:
     'Schedule Update (Rev. 4.2): Print proofs for Issues 14–16 move from Tuesday 09:30 to Thursday 13:15 in Studio B. Paper stock shifts from 115gsm coated matte to 100gsm uncoated cream. Verify bleed margins (3.0mm), crop marks, embedded subset tables, and footnote indices [1–9] before exporting PDF/X-4 packages.',
 };
 
-// Comparable passages (~112–120 words, Flesch-like neutral difficulty) with 3 comprehension MCQs each
+// Verified public-domain literary & scientific excerpts with clean attribution and 3 comprehension MCQs each
 export const READING_PASSAGES = [
   {
-    id: 'p_lighthouse',
-    title: 'The Salt Clock',
+    id: 'p_dracula',
+    title: 'Dracula',
+    author: 'Bram Stoker',
+    year: '1897',
     wordCount: 116,
     text:
-      'For forty years, the harbor keeper on Heron Point checked the tide gauge before sunrise. The brass cylinder sat inside a cedar shack smelling of rope tar and coffee. Instead of trusting a printed chart alone, he penciled every high-water mark directly onto the wooden wall, adding a single letter for wind direction. Over decades, those faint graphite columns became a sharper archive than any town ledger. When coastal engineers arrived to rebuild the breakwater in autumn, they ignored the shiny binders at city hall and asked to photograph the shack wall. Salt had stained the lower boards gray, yet every figure remained crisp enough to read by lantern.',
+      '3 May. Bistritz.—Left Munich at 8:35 P.M., on 1st May, arriving at Vienna early next morning; should have arrived at 6:46, but train was an hour late. Buda-Pesth seems a wonderful place, from the glimpse which I got of it from the train and the little I could walk through the streets. I feared to go very far from the station, as we had arrived late and would start as near the correct time as possible. The impression I had was that we were leaving the West and entering the East; the most western of splendid bridges over the Danube, which is here of noble width and depth, took us among the traditions of Turkish rule.',
     questions: [
       {
         id: 'q1',
-        prompt: 'What material was the tide gauge cylinder made from?',
-        options: ['Copper', 'Brass', 'Iron', 'Glass'],
+        prompt: 'When did Jonathan Harker leave Munich?',
+        options: ['6:46 A.M. on 1st May', '8:35 P.M. on 1st May', '8:35 P.M. on 3rd May', 'Midnight on 2nd May'],
         answer: 1,
       },
       {
         id: 'q2',
-        prompt: 'Where did the keeper record every high-water mark?',
-        options: ['In a leather ledger', 'On the cedar shack wall', 'Inside a city hall binder', 'On a chalk slate'],
-        answer: 1,
+        prompt: 'How late did the train arrive in Vienna?',
+        options: ['Twenty minutes late', 'Half an hour late', 'An hour late', 'Two hours late'],
+        answer: 2,
       },
       {
         id: 'q3',
-        prompt: 'When did the coastal engineers arrive to rebuild the breakwater?',
-        options: ['Spring', 'Summer', 'Autumn', 'Winter'],
+        prompt: 'Which river did the splendid bridges cross?',
+        options: ['The Rhine', 'The Thames', 'The Danube', 'The Seine'],
         answer: 2,
       },
     ],
   },
   {
-    id: 'p_bicycle',
-    title: 'Secondhand Gears',
-    wordCount: 115,
+    id: 'p_holmes',
+    title: 'A Scandal in Bohemia',
+    author: 'Arthur Conan Doyle',
+    year: '1891',
+    wordCount: 121,
     text:
-      'At the back of Elm Street, Maya ran a bicycle repair stall open only on weekends. Her best tool was not the steel stand or the torque wrench, but a tin coffee can full of mismatched brass bells and odd bolts. Neighborhood commuters rarely came in looking for racing frames. They brought bent fenders, dry chains, and squeaking brakes left behind by winter grit. Maya refused to sell shiny replacements when a stubborn cleaning brush would rescue an older part. By late Sunday afternoon, the sidewalk outside always carried a faint scent of citrus degreaser, and half a dozen rescued bikes rolled home quieter than they had left.',
+      'To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position. He never spoke of the softer passions, save with a gibe and a sneer. They were admirable things for the observer—excellent for drawing the veil from men’s motives and actions.',
     questions: [
       {
         id: 'q1',
-        prompt: 'When was Maya’s repair stall open?',
-        options: ['Weekday mornings', 'Only on weekends', 'Every evening', 'First Friday monthly'],
+        prompt: 'Who is the woman Sherlock Holmes always remembers?',
+        options: ['Mary Morstan', 'Irene Adler', 'Mrs. Hudson', 'Clara Stoner'],
         answer: 1,
       },
       {
         id: 'q2',
-        prompt: 'What did she keep inside the tin coffee can?',
-        options: ['Tire patches and glue', 'Ball bearings', 'Mismatched bells and odd bolts', 'Spare brake cables'],
-        answer: 2,
+        prompt: 'How did Holmes speak of the softer passions?',
+        options: ['With quiet reverence', 'With a gibe and a sneer', 'Never at all', 'Only in letters'],
+        answer: 1,
       },
       {
         id: 'q3',
-        prompt: 'What scent lingered outside on Sunday afternoon?',
-        options: ['Pine soap', 'Citrus degreaser', 'Fresh paint', 'Machine oil'],
+        prompt: 'What does the narrator call Holmes?',
+        options: ['A restless poet', 'A reasoning and observing machine', 'An impulsive gambler', 'A patient diplomat'],
         answer: 1,
       },
     ],
   },
   {
-    id: 'p_bakery',
-    title: 'Before Four O’Clock',
-    wordCount: 114,
+    id: 'p_frankenstein',
+    title: 'Frankenstein',
+    author: 'Mary Shelley',
+    year: '1818',
+    wordCount: 98,
     text:
-      'Most people only meet the bakery once the windows fog over with warm air and cardamom. Two hours earlier, the street outside is entirely silent while Jonas weighs flour beside a chipped porcelain bowl. He refuses digital timers because oven heat shifts slightly whenever a sharp north wind rattles the flue. Instead, he taps the underside of a cooling loaf with his knuckle and listens for a dry hollow knock. The first tray always goes to the courier who sorts morning parcels across the alley. In return, the courier leaves a folded newspaper by the back step before the neighborhood wakes up for coffee.',
+      'It was on a dreary night of November that I beheld the accomplishment of my toils. With an anxiety that almost amounted to agony, I collected the instruments of life around me, that I might infuse a spark of being into the lifeless thing that lay at my feet. It was already one in the morning; the rain pattered dismally against the panes, and my candle was nearly burnt out, when, by the glimmer of the half-extinguished light, I saw the dull yellow eye of the creature open; it breathed hard, and a convulsive motion agitated its limbs.',
     questions: [
       {
         id: 'q1',
-        prompt: 'Why does Jonas avoid using digital timers?',
-        options: ['They break from flour dust', 'Oven heat shifts with north wind', 'They distract customers', 'He likes silent kitchens'],
+        prompt: 'What time was it when the creature opened its eye?',
+        options: ['Midnight', 'One in the morning', 'Three in the morning', 'Just before dawn'],
         answer: 1,
       },
       {
         id: 'q2',
-        prompt: 'How does he test a loaf’s crust?',
-        options: ['Weighs it on a scale', 'Cuts a corner slice', 'Taps the underside for a hollow knock', 'Checks its internal probe'],
+        prompt: 'What color was the creature’s eye?',
+        options: ['Pale gray', 'Deep amber', 'Dull yellow', 'Cold blue'],
         answer: 2,
       },
       {
         id: 'q3',
-        prompt: 'Who receives the first tray of bread?',
-        options: ['The corner grocer', 'The morning parcel courier', 'The bus driver', 'His landlord'],
+        prompt: 'What was nearly burnt out?',
+        options: ['The fireplace', 'His candle', 'An oil lamp', 'A coal brazier'],
         answer: 1,
       },
     ],
   },
   {
-    id: 'p_conservatory',
-    title: 'Glasshouse Notes',
-    wordCount: 116,
+    id: 'p_darwin',
+    title: 'On the Origin of Species',
+    author: 'Charles Darwin',
+    year: '1859',
+    wordCount: 133,
     text:
-      'Inside the old municipal glasshouse, damp heat softens the clang of the tram outside. Volunteers keep a clip-on thermometer hanging beside the fern bench, checking whether the morning vents need a narrow crack or a wide swing. Because the iron roof leaks after heavy rain, clay saucers sit scattered under three cracked panes near the east doorway. Visitors often assume the place survives on grant money, yet most cedar labels and sacks of bark come from local plant swaps held each April. On quiet Tuesdays, retirees sit along the stone wall sketching fig leaves while mist settles thinly across the glass.',
+      'It is interesting to contemplate an entangled bank, clothed with many plants of many kinds, with birds singing on the bushes, with various insects flitting about, and with worms crawling through the damp earth, and to reflect that these elaborately constructed forms, so different from each other, and dependent on each other in so complex a manner, have all been produced by laws acting around us. These laws, taken in the largest sense, being Growth with Reproduction; Inheritance which is almost implied by reproduction; Variability from the indirect and direct action of the external conditions of life, and from use and disuse; a Ratio of Increase so high as to lead to a Struggle for Life, and as a consequence to Natural Selection, entailing Divergence of Character and the Extinction of less-improved forms.',
     questions: [
       {
         id: 'q1',
-        prompt: 'What sits beside the fern bench?',
-        options: ['A watering trough', 'A clip-on thermometer', 'A brass bell', 'A wooden desk'],
-        answer: 1,
+        prompt: 'What does Darwin describe crawling through the damp earth?',
+        options: ['Ants', 'Beetles', 'Worms', 'Roots'],
+        answer: 2,
       },
       {
         id: 'q2',
-        prompt: 'Why are clay saucers scattered near the east doorway?',
-        options: ['For cactus seeds', 'To catch rain from cracked panes', 'For sketching water', 'To hold spare soil'],
+        prompt: 'What does a high Ratio of Increase lead to?',
+        options: ['Rapid migration', 'A Struggle for Life', 'Loss of variety', 'Seasonal dormancy'],
         answer: 1,
       },
       {
         id: 'q3',
-        prompt: 'When are the local plant swaps held?',
-        options: ['Each February', 'Each April', 'Each August', 'Each October'],
+        prompt: 'What opens the passage clothed with many plants?',
+        options: ['A rocky cliff', 'An entangled bank', 'A forest floor', 'A mossy wall'],
         answer: 1,
       },
     ],

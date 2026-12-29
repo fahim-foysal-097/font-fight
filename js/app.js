@@ -48,6 +48,7 @@ async function restoreSessionIfNeeded() {
 
   state.battleId = saved.battleId || state.battleId;
   state.dailyDateKey = saved.dailyDateKey || null;
+  state.mode = saved.mode === 'quiz' ? 'quiz' : 'showcase';
   state.specimenPresetIdx = saved.specimenPresetIdx || 0;
   state.blindMode = saved.blindMode !== false;
   state.statuses = saved.statuses || {};

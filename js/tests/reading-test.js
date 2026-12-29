@@ -81,6 +81,11 @@ export function renderReadingTest(sectionBody, { onUpdateStatus }) {
         card.appendChild(
           h('div', { className: `reading-passage font-slot-${slot.toLowerCase()}` }, passage.text)
         );
+        if (passage.author) {
+          card.appendChild(
+            h('div', { className: 'mono muted', style: { fontSize: '0.68rem' } }, `— ${passage.author}, ${passage.title} (${passage.year})`)
+          );
+        }
         card.appendChild(
           h('button', {
             type: 'button',

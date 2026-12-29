@@ -65,6 +65,9 @@ export function renderReadabilityTest(sectionBody, { onUpdateStatus }) {
           h('p', { className: 'long' }, READABILITY_COPY.longPara),
           h('p', { className: 'dense', style: { background: '#fff', border: '1px solid var(--rule)', padding: '0.75rem' } }, READABILITY_COPY.densePara)
         ),
+        h('div', { className: 'mono muted', style: { fontSize: '0.64rem' } },
+          `Public domain: ${READABILITY_COPY.headingCredit} · ${READABILITY_COPY.shortCredit} · ${READABILITY_COPY.longCredit}`
+        ),
         h('div', { style: { borderTop: '1px solid var(--rule)', paddingTop: '0.75rem', display: 'grid', gap: '0.4rem' } },
           h('span', { className: 'mono muted', style: { fontSize: '0.66rem' } }, `COMFORT RATING — ${getDisplayLabel(slot)}`),
           h('div', { className: 'rating-strip' },

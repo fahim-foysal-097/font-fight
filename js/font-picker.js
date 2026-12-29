@@ -11,7 +11,7 @@ import {
 import { createEmptySlot, persistSession, resetBattleProgress, savePrefs, state, swapContestantsState } from './state.js';
 import { fontDB, localStore } from './storage.js';
 import { buildShareUrl } from './sharing.js';
-import { clear, debounce, h, icon, refreshIcons, toast } from './utilities.js';
+import { chooseBattleModeDialog, clear, debounce, h, icon, refreshIcons, toast } from './utilities.js';
 
 const panelTabs = { A: 'google', B: 'google' };
 const panelSearch = { A: '', B: '' };
@@ -138,11 +138,11 @@ export async function renderSetupView(container, { navigate, shareNotice = null 
         h('span', { className: 'setup-vs__label' }, 'vs'),
         h('button', {
           type: 'button',
-          className: 'icon-btn',
+          className: 'setup-vs__swap',
           title: 'Swap Contestant A and B',
           'aria-label': 'Swap Contestant A and B',
           onClick: () => { swapContestantsState(); draw(); },
-        }, icon('arrow-left-right'))
+        }, icon('arrow-left-right'), 'Swap')
       )
     );
     grid.appendChild(buildContestantPanel('B', draw));
@@ -204,7 +204,10 @@ export async function renderSetupView(container, { navigate, shareNotice = null 
           type: 'button',
           className: 'btn btn--lime btn--lg',
           disabled: !bothChosen,
-          onClick: () => {
+          onClick: async () => {
+            const chosenMode = await chooseBattleModeDialog('showcase');
+            if (!chosenMode) return;
+            state.mode = chosenMode;
             resetBattleProgress({ keepFonts: true, newBattleId: true });
             pushRecentSlot(state.contestantA);
             pushRecentSlot(state.contestantB);

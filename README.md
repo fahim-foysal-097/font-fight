@@ -2,7 +2,12 @@
 
 *Not all fonts are created equal.*
 
-Pit two typefaces against each other across ten rounds — readability, timed reading comprehension, tiny text survival, lookalike glyphs, personality, logos, posters, use-cases, UI microcopy, and a blind reveal.
+Pit two typefaces against each other across ten setups — readability, editorial columns, tiny text survival, lookalike glyphs, voice & mood, logos, posters, use-cases, UI microcopy, and a blind reveal.
+
+Before every matchup, a popup asks which format you want:
+
+- **Showcase (default):** Pure side-by-side comparison across all ten setups — no quizzes, timers, or scores.
+- **Quiz:** The full interactive battle with reading timer, comprehension checks, transcription tests, votes, radar chart, and final verdict.
 
 Pick from a bundled snapshot of 520 popular Google Fonts (or type any exact Google Fonts family name to load it directly), upload your own `.woff2` / `.woff` / `.ttf` / `.otf` files, roll random rivals, or mix sources freely. Everything runs directly in your browser.
 
@@ -15,18 +20,6 @@ python3 -m http.server 8000
 ```
 
 Then visit `http://localhost:8000`.
-
-## Deploy to GitHub Pages
-
-No build step required.
-
-1. Push this repository to GitHub.
-2. Open **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Choose `main` and `/ (root)`, then hit **Save**.
-5. Your site will go live at `https://<username>.github.io/<repo>/`.
-
-All asset paths are relative (`./`) and routing uses URL hashes (`#/setup`, `#/battle`, `#/results`), so repository subpaths work out of the box.
 
 ## Privacy & storage
 
@@ -42,3 +35,7 @@ All asset paths are relative (`./`) and routing uses URL hashes (`#/setup`, `#/b
 - [Lucide](https://lucide.dev/) for interface icons
 - [modern-screenshot](https://github.com/qq15725/modern-screenshot) for PNG verdict exports
 - Fonts catalogue snapshot built from public Google Fonts metadata (no API key required)
+
+## Author
+
+Built by [Fahim Foysal](https://fahimfoysal.pro.bd/) · [GitHub](https://github.com/fahim-foysal-097)

@@ -87,11 +87,15 @@
   height: 34px;
   border: 1.5px solid var(--ink);
   background: var(--paper-soft);
+  color: var(--ink);
   padding: 0;
   transition: background var(--dur) var(--ease);
 }
+.icon-btn.bg-a, .icon-btn.bg-b { color: #fff; }
 .icon-btn:hover:not(:disabled) { background: var(--paper-deep); }
-.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn.bg-a:hover:not(:disabled) { background: var(--a-deep); }
+.icon-btn.bg-b:hover:not(:disabled) { background: var(--b-deep); }
+.icon-btn svg { width: 16px; height: 16px; stroke: currentColor; }
 .btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
 
 /* Panels & badges */
@@ -785,6 +789,95 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+/* Mode picker inside dialog */
+.mode-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0.35rem 0;
+}
+.mode-card {
+  position: relative;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  padding: 1.05rem;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.mode-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.mode-card:hover {
+  background: var(--paper);
+}
+.mode-card:has(input:checked) {
+  background: var(--lime);
+  color: var(--lime-ink);
+  box-shadow: var(--shadow-hard-sm);
+  transform: translate(-1px, -1px);
+}
+.mode-card:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.mode-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
+}
+.mode-card__desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.mode-card:has(input:checked) .mode-card__desc {
+  color: var(--ink);
+}
+.mode-card:has(input:checked) .tag--var {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+/* Showcase mood grid */
+.mood-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1.5px solid var(--ink);
+  border-left: 1.5px solid var(--ink);
+  background: var(--paper-soft);
+}
+.mood-wall__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: baseline;
+  padding: 0.75rem 0.9rem;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  min-width: 0;
+}
+.mood-wall__word {
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.mood-wall__word--a { color: var(--a-deep); }
+.mood-wall__word--b { color: var(--b-deep); }
+
+@media (max-width: 600px) {
+  .mode-picker { grid-template-columns: 1fr; }
+  .mood-wall { grid-template-columns: 1fr; }
 }
 
 .toast-region {

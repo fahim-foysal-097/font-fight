@@ -5,7 +5,7 @@ import { loadGoogleFontFull, loadUploadedFontFromBuffer } from './font-loader.js
 import { selectGoogleFont } from './font-picker.js';
 import { createEmptySlot, persistSession, resetBattleProgress, state } from './state.js';
 import { fontDB, localStore } from './storage.js';
-import { clear, confirmDialog, formatDateShort, h, icon, refreshIcons, toast, todayKeyUTC } from './utilities.js';
+import { chooseBattleModeDialog, clear, confirmDialog, formatDateShort, h, icon, refreshIcons, toast, todayKeyUTC } from './utilities.js';
 
 const HERO_PAIRINGS = [
   { a: 'Fraunces', b: 'Space Grotesk', glyphA: 'Ag', glyphB: 'Rr' },
@@ -64,9 +64,12 @@ export function renderLandingView(container, { navigate }) {
           type: 'button',
           className: 'btn btn--ghost btn--lg',
           onClick: async () => {
+            const chosenMode = await chooseBattleModeDialog('showcase');
+            if (!chosenMode) return;
             await loadCatalogue();
             const [fa, fb] = pickRandomPair();
             await Promise.all([selectGoogleFont('A', fa), selectGoogleFont('B', fb)]);
+            state.mode = chosenMode;
             state.dailyDateKey = null;
             resetBattleProgress({ keepFonts: true, newBattleId: true });
             navigate('/battle');
@@ -100,9 +103,12 @@ export function renderLandingView(container, { navigate }) {
   const strip = h('section', { className: 'landing-strip', 'aria-label': 'Quick destinations' },
     stripLink('#/setup', '01', 'Random Matchup', 'Let the catalogue throw two rivals into the ring.', 'dices', async (e) => {
       e.preventDefault();
+      const chosenMode = await chooseBattleModeDialog('showcase');
+      if (!chosenMode) return;
       await loadCatalogue();
       const [fa, fb] = pickRandomPair();
       await Promise.all([selectGoogleFont('A', fa), selectGoogleFont('B', fb)]);
+      state.mode = chosenMode;
       state.dailyDateKey = null;
       resetBattleProgress({ keepFonts: true, newBattleId: true });
       navigate('/battle');
@@ -117,7 +123,7 @@ export function renderLandingView(container, { navigate }) {
       h('span', { className: 'mono muted', style: { fontSize: '0.7rem', letterSpacing: '0.1em' } }, 'EVERY MATCHUP'),
       h('h2', null, 'Not all fonts are created equal.'),
       h('p', { className: 'muted', style: { margin: '0', maxWidth: '38ch' } },
-        'No mode pickers. Drop in two fonts — blind by default — and run all ten tests together on one specimen page.'
+        'Pick Showcase to compare freely, or Quiz to test and score both fonts across the exact same ten setups.'
       )
     ),
     h('div', { className: 'teaser-rounds' },
@@ -219,7 +225,10 @@ export async function renderDailyView(container, { navigate }) {
         type: 'button',
         className: 'btn btn--primary btn--lg',
         onClick: async () => {
+          const chosenMode = await chooseBattleModeDialog('showcase');
+          if (!chosenMode) return;
           await Promise.all([selectGoogleFont('A', daily.fontA), selectGoogleFont('B', daily.fontB)]);
+          state.mode = chosenMode;
           state.dailyDateKey = daily.dateKey;
           resetBattleProgress({ keepFonts: true, newBattleId: true });
           navigate('/battle');

@@ -53,6 +53,7 @@ export const state = {
   prefs: initialPrefs,
   battleId: uid('b'),
   dailyDateKey: null,
+  mode: 'showcase', // 'showcase' (default) | 'quiz'
   contestantA: createEmptySlot('A'),
   contestantB: createEmptySlot('B'),
   specimenPresetIdx: 0,
@@ -110,6 +111,7 @@ export function persistSession() {
   localStore.saveSession({
     battleId: state.battleId,
     dailyDateKey: state.dailyDateKey,
+    mode: state.mode,
     contestantA: serializeSlot(state.contestantA),
     contestantB: serializeSlot(state.contestantB),
     specimenPresetIdx: state.specimenPresetIdx,

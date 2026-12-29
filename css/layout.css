@@ -271,7 +271,7 @@
 .contestant-panel--b { border-top: 6px solid var(--b-color); }
 
 .setup-vs {
-  width: 64px;
+  width: 78px;
   border-left: 1.5px solid var(--ink);
   border-right: 1.5px solid var(--ink);
   background: var(--ink);
@@ -280,8 +280,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 1rem 0;
+  gap: 0.9rem;
+  padding: 1rem 0.45rem;
 }
 .setup-vs__label {
   font-family: var(--font-editorial);
@@ -289,6 +289,31 @@
   font-size: 2rem;
   color: var(--lime);
   line-height: 1;
+}
+.setup-vs__swap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 52px;
+  padding: 0.45rem 0.4rem;
+  border: 1.5px solid var(--lime);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.setup-vs__swap svg { width: 16px; height: 16px; stroke: currentColor; }
+.setup-vs__swap:hover {
+  background: var(--paper-soft);
+  border-color: var(--paper-soft);
+  transform: scale(1.05);
 }
 
 .setup-preview-bar {
@@ -545,10 +570,14 @@
 .arena-shell[data-mobile-view="a"] .specimen-hero-grid,
 .arena-shell[data-mobile-view="a"] .measure-grid,
 .arena-shell[data-mobile-view="a"] .poster-pair,
+.arena-shell[data-mobile-view="a"] .glyph-card__pair,
+.arena-shell[data-mobile-view="a"] .mood-wall__row,
 .arena-shell[data-mobile-view="b"] .compare-grid,
 .arena-shell[data-mobile-view="b"] .specimen-hero-grid,
 .arena-shell[data-mobile-view="b"] .measure-grid,
-.arena-shell[data-mobile-view="b"] .poster-pair {
+.arena-shell[data-mobile-view="b"] .poster-pair,
+.arena-shell[data-mobile-view="b"] .glyph-card__pair,
+.arena-shell[data-mobile-view="b"] .mood-wall__row {
   grid-template-columns: 1fr;
 }
 

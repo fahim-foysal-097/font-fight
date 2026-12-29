@@ -7,7 +7,7 @@ import { computeBattleResults } from './scoring-engine.js';
 import { buildShareUrl } from './sharing.js';
 import { persistSession, resetBattleProgress, state } from './state.js';
 import { localStore } from './storage.js';
-import { clear, h, icon, openInfoDialog, refreshIcons, sanitizeCsvOrFilename, toast } from './utilities.js';
+import { chooseBattleModeDialog, clear, h, icon, openInfoDialog, refreshIcons, sanitizeCsvOrFilename, toast } from './utilities.js';
 import { renderBarChart, renderRadarChart } from './charts.js';
 
 const traitLabels = Object.fromEntries(PERSONALITY_TRAITS.map((t) => [t.id, t.label]));
@@ -284,7 +284,10 @@ export function renderResultsView(container, { navigate }) {
         h('button', {
           type: 'button',
           className: 'btn btn--ghost btn--sm',
-          onClick: () => {
+          onClick: async () => {
+            const chosenMode = await chooseBattleModeDialog('showcase');
+            if (!chosenMode) return;
+            state.mode = chosenMode;
             state.activeResultSnapshot = null;
             resetBattleProgress({ keepFonts: true, newBattleId: true });
             navigate('/battle');
@@ -302,9 +305,12 @@ export function renderResultsView(container, { navigate }) {
           type: 'button',
           className: 'btn btn--lime btn--sm',
           onClick: async () => {
+            const chosenMode = await chooseBattleModeDialog('showcase');
+            if (!chosenMode) return;
             state.activeResultSnapshot = null;
             const [fa, fb] = pickRandomPair();
             await Promise.all([selectGoogleFont('A', fa), selectGoogleFont('B', fb)]);
+            state.mode = chosenMode;
             resetBattleProgress({ keepFonts: true, newBattleId: true });
             navigate('/battle');
           },

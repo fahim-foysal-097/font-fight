@@ -228,6 +228,48 @@ export function toast(message, kind = 'info', duration = 3400) {
   }, duration);
 }
 
+// Mandatory pre-battle Mode Selector dialog ('showcase' default | 'quiz')
+export function chooseBattleModeDialog(defaultMode = 'showcase') {
+  const dlg = document.getElementById('mode-dialog');
+  if (!dlg || typeof dlg.showModal !== 'function') {
+    return Promise.resolve(defaultMode);
+  }
+
+  const confirmBtn = document.getElementById('mode-confirm-btn');
+  const radios = dlg.querySelectorAll('input[name="battle-mode"]');
+  const syncLabel = () => {
+    const selected = Array.from(radios).find((r) => r.checked)?.value || defaultMode;
+    if (confirmBtn) {
+      confirmBtn.textContent = selected === 'quiz' ? 'Start Quiz' : 'Enter Showcase';
+      confirmBtn.className = selected === 'quiz' ? 'btn btn--primary' : 'btn btn--lime';
+    }
+  };
+
+  radios.forEach((r) => {
+    r.checked = r.value === defaultMode;
+  });
+  syncLabel();
+
+  const onChange = () => syncLabel();
+  radios.forEach((r) => r.addEventListener('change', onChange));
+
+  dlg.returnValue = '';
+  return new Promise((resolve) => {
+    const onClose = () => {
+      dlg.removeEventListener('close', onClose);
+      radios.forEach((r) => r.removeEventListener('change', onChange));
+      if (dlg.returnValue !== 'ok') {
+        resolve(null);
+        return;
+      }
+      const chosen = Array.from(radios).find((r) => r.checked)?.value || defaultMode;
+      resolve(chosen === 'quiz' ? 'quiz' : 'showcase');
+    };
+    dlg.addEventListener('close', onClose);
+    dlg.showModal();
+  });
+}
+
 // Confirmation modal (native <dialog>)
 export function confirmDialog({ title = 'Are you sure?', message = '', confirmLabel = 'Confirm' } = {}) {
   const dlg = document.getElementById('confirm-dialog');
@@ -237,6 +279,7 @@ export function confirmDialog({ title = 'Are you sure?', message = '', confirmLa
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-message').textContent = message;
   document.getElementById('confirm-ok-btn').textContent = confirmLabel;
+  dlg.returnValue = '';
 
   return new Promise((resolve) => {
     const onClose = () => {

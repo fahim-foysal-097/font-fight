@@ -65,12 +65,47 @@
         <span>Not all fonts are created equal.</span>
       </div>
       <div class="footer-meta">
-        <span>Fonts stay in your browser.</span>
+        <span>By <a class="footer-link" href="https://fahimfoysal.pro.bd/" target="_blank" rel="noopener noreferrer">Fahim Foysal</a></span>
+        <span class="sep" aria-hidden="true">/</span>
+        <a class="footer-link footer-link--icon" href="https://github.com/fahim-foysal-097" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span>GitHub</span>
+        </a>
         <span class="sep" aria-hidden="true">/</span>
         <button type="button" class="link-btn" id="footer-clear-data">Clear local data</button>
       </div>
     </div>
   </footer>
+
+  <!-- Mode selector dialog (Showcase default vs Quiz) -->
+  <dialog id="mode-dialog" class="ff-dialog ff-dialog--wide" aria-labelledby="mode-title">
+    <form method="dialog" class="ff-dialog__inner">
+      <div class="ff-dialog__kicker mono">CHOOSE FORMAT</div>
+      <h2 id="mode-title" class="ff-dialog__title">How do you want to run this matchup?</h2>
+      <div class="mode-picker" role="radiogroup" aria-label="Battle mode">
+        <label class="mode-card" data-mode="showcase">
+          <input type="radio" name="battle-mode" value="showcase" checked />
+          <div class="mode-card__top">
+            <strong>Showcase</strong>
+            <span class="tag tag--var">Default</span>
+          </div>
+          <p class="mode-card__desc">Pure side-by-side comparison across specimens, reading columns, tiny text, glyphs, moods, logos, posters, use-cases, and UI. No quizzes, no timers, no scores.</p>
+        </label>
+        <label class="mode-card" data-mode="quiz">
+          <input type="radio" name="battle-mode" value="quiz" />
+          <div class="mode-card__top">
+            <strong>Quiz</strong>
+            <span class="tag">Scored</span>
+          </div>
+          <p class="mode-card__desc">Interactive 10-round test with reading timer &amp; comprehension questions, tiny-text transcription, glyph checks, votes, radar chart, and final verdict.</p>
+        </label>
+      </div>
+      <div class="ff-dialog__actions">
+        <button value="cancel" class="btn btn--ghost">Cancel</button>
+        <button value="ok" id="mode-confirm-btn" class="btn btn--lime">Enter Showcase</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Shared confirmation dialog -->
   <dialog id="confirm-dialog" class="ff-dialog" aria-labelledby="confirm-title">
