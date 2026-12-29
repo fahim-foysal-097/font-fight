@@ -15,6 +15,12 @@ import {
   renderUseCaseCompetition,
 } from './tests/perception-test.js';
 import {
+  renderShowcaseDarkMode,
+  renderShowcaseMockups,
+  renderShowcaseOverlay,
+  renderShowcasePairing,
+} from './showcase-extras.js';
+import {
   renderShowcaseAutoMetrics,
   renderShowcaseLogos,
   renderShowcaseNumbers,
@@ -326,10 +332,19 @@ export function renderBattleArena(container, { navigate }) {
       onReveal: () => {
         renderRail();
         renderSpecimenSection();
-        // Re-render auto metrics so A/B labels unmask too
-        const autoSec = document.getElementById('sec-ch11_auto');
-        const autoBody = autoSec?.children?.[1];
-        if (autoBody) renderShowcaseAutoMetrics(autoBody);
+        // Re-render showcase sections that display A/B labels so everything unmasks cleanly
+        const remap = [
+          ['ch_overlay', renderShowcaseOverlay],
+          ['ch_darkmode', renderShowcaseDarkMode],
+          ['ch_mockups', renderShowcaseMockups],
+          ['ch_pairing', renderShowcasePairing],
+          ['ch11_auto', renderShowcaseAutoMetrics],
+        ];
+        remap.forEach(([id, fn]) => {
+          const el = document.getElementById(`sec-${id}`);
+          const targetBody = el?.children?.[1];
+          if (targetBody) fn(targetBody);
+        });
         toast('Identities revealed!', 'ok');
       },
     });
@@ -350,11 +365,15 @@ export function renderBattleArena(container, { navigate }) {
         ch02_reading: renderShowcaseReadingColumn,
         ch03_tiny: renderShowcaseTinyText,
         ch04_numbers: renderShowcaseNumbers,
+        ch_overlay: renderShowcaseOverlay,
+        ch_darkmode: renderShowcaseDarkMode,
         ch05_personality: renderShowcasePersonality,
         ch06_logo: renderShowcaseLogos,
         ch07_poster: renderShowcasePosters,
         ch08_usecase: renderShowcaseUseCases,
         ch09_ui: renderShowcaseUI,
+        ch_mockups: renderShowcaseMockups,
+        ch_pairing: renderShowcasePairing,
         ch10_impression: renderShowcaseReveal,
         ch11_auto: renderShowcaseAutoMetrics,
       };

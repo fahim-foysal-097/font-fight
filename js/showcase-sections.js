@@ -21,6 +21,11 @@ import {
   SAMPLE_PANGRAM,
   scoreAutomatedMetrics,
 } from './font-metrics.js';
+import {
+  buildShowcaseBattleCard,
+  downloadShowcaseBattleCardPng,
+  renderShowcaseShareCardSection,
+} from './showcase-extras.js';
 import { getDisplayLabel, isRevealed, persistSession, state } from './state.js';
 import { clear, h, icon, refreshIcons } from './utilities.js';
 
@@ -29,13 +34,17 @@ export const SHOWCASE_META = [
   { id: 'ch02_reading', num: '02', short: 'Col', title: 'Editorial Column', subtitle: 'The same long-form passage set like a magazine spread.' },
   { id: 'ch03_tiny', num: '03', short: 'Tiny', title: 'Tiny Text Scale', subtitle: 'From 18px down to 8px CSS pixels — watch where counters close up.' },
   { id: 'ch04_numbers', num: '04', short: 'Num', title: 'Numbers & Lookalikes', subtitle: 'Confusable pairs, real figures, ledger alignment, and lining styles.' },
-  { id: 'ch05_personality', num: '05', short: 'Mood', title: 'Voice & Mood Wall', subtitle: 'Fourteen personality words set identically in both faces.' },
-  { id: 'ch06_logo', num: '06', short: 'Logo', title: 'Wordmark Lab', subtitle: 'Test casing, tracking, polarity, and six brand worlds.' },
-  { id: 'ch07_poster', num: '07', short: 'Post', title: 'Poster Gallery', subtitle: 'Four balanced poster layouts — identical grids, spacing, and scale.' },
-  { id: 'ch08_usecase', num: '08', short: 'Use', title: 'Twelve Briefs', subtitle: 'How each typeface shifts from horror to finance to minimalism.' },
-  { id: 'ch09_ui', num: '09', short: 'UI', title: 'Interface Kit', subtitle: 'Nav bars, KPIs, errors, toasts, pricing, and buttons.' },
-  { id: 'ch10_impression', num: '10', short: 'Info', title: 'Identities & Dossier', subtitle: 'Unmask both corners and inspect their metadata.' },
-  { id: 'ch11_auto', num: '11', short: 'Lab', title: 'Automated Optical Check', subtitle: 'Objective geometry and pixel measurements computed live in your browser.' },
+  { id: 'ch_overlay', num: '05', short: 'Ovly', title: 'Onion-Skin Overlay', subtitle: 'Stack Font A directly over Font B on a shared baseline to see exact shape differences.' },
+  { id: 'ch_darkmode', num: '06', short: 'Dark', title: 'Dark Mode & Contrast', subtitle: 'Light paper, pure dark OLED, brand accent, and low-contrast muted surfaces.' },
+  { id: 'ch05_personality', num: '07', short: 'Mood', title: 'Voice & Mood Wall', subtitle: 'Fourteen personality words set identically in both faces.' },
+  { id: 'ch06_logo', num: '08', short: 'Logo', title: 'Wordmark Lab', subtitle: 'Test casing, tracking, polarity, and six brand worlds.' },
+  { id: 'ch07_poster', num: '09', short: 'Post', title: 'Poster Gallery', subtitle: 'Four balanced poster layouts — identical grids, spacing, and scale.' },
+  { id: 'ch08_usecase', num: '10', short: 'Use', title: 'Twelve Briefs', subtitle: 'How each typeface shifts from horror to finance to minimalism.' },
+  { id: 'ch09_ui', num: '11', short: 'UI', title: 'Interface Kit', subtitle: 'Nav bars, KPIs, errors, toasts, pricing, and buttons.' },
+  { id: 'ch_mockups', num: '12', short: 'Mock', title: 'Mockups', subtitle: 'Lock screens, magazine pull-quotes, book pages, film titles, and code terminals.' },
+  { id: 'ch_pairing', num: '13', short: 'Pair', title: 'Pairing Preview', subtitle: 'See how both fonts work together — heading plus body in both directions.' },
+  { id: 'ch10_impression', num: '14', short: 'Info', title: 'Identities & Dossier', subtitle: 'Unmask both corners and inspect their metadata.' },
+  { id: 'ch11_auto', num: '15', short: 'Lab', title: 'Automated Optical Check', subtitle: 'Objective geometry and pixel measurements computed live in your browser.' },
 ];
 
 export function renderShowcaseReadability(body) {
@@ -644,12 +653,34 @@ export function renderShowcaseAutoMetrics(body) {
               ? 'Weighted score out of 100 · Δ ≤ 1.5 counts as a draw.'
               : `${labelFor(verdict.winner)} leads by ${verdict.diff} pts out of 100 (measured optics only, not aesthetic taste).`
           ),
-          h('button', {
-            type: 'button',
-            className: 'btn btn--ghost btn--sm',
-            style: { color: 'var(--paper)', borderColor: 'rgba(244,239,230,0.4)' },
-            onClick: () => run(),
-          }, icon('refresh-cw'), 'Re-run')
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '0.45rem' } },
+            h('button', {
+              type: 'button',
+              className: 'btn btn--lime btn--sm',
+              onClick: async (e) => {
+                const btn = e.currentTarget;
+                btn.disabled = true;
+                const cardEl = body.querySelector('.share-card');
+                if (cardEl) {
+                  await downloadShowcaseBattleCardPng(cardEl, nameA, nameB);
+                } else {
+                  const temp = buildShowcaseBattleCard({ mA, mB, verdict, nameA, nameB });
+                  temp.style.position = 'fixed';
+                  temp.style.left = '-99999px';
+                  document.body.appendChild(temp);
+                  await downloadShowcaseBattleCardPng(temp, nameA, nameB);
+                  temp.remove();
+                }
+                btn.disabled = false;
+              },
+            }, icon('download'), 'Card PNG'),
+            h('button', {
+              type: 'button',
+              className: 'btn btn--ghost btn--sm',
+              style: { color: 'var(--paper)', borderColor: 'rgba(244,239,230,0.4)' },
+              onClick: () => run(),
+            }, icon('refresh-cw'), 'Re-run')
+          )
         )
       )
     );
@@ -979,6 +1010,8 @@ export function renderShowcaseAutoMetrics(body) {
         pairGrid
       )
     );
+
+    renderShowcaseShareCardSection(body, { mA, mB, verdict, nameA, nameB });
 
     refreshIcons(body);
   };
