@@ -4,6 +4,10 @@ const PREFIX = 'ff_v1_';
 const DB_NAME = 'font_fight_db';
 const DB_VERSION = 1;
 const STORE_FONTS = 'uploaded_fonts';
+const DEFAULT_PREFS = {
+  blindMode: true,
+  sampleText: 'Typography is the art of arranging letters to make language clear, legible, and alive.',
+};
 
 export const KEYS = {
   PREFS: `${PREFIX}prefs`,
@@ -42,14 +46,18 @@ function writeJSON(key, value) {
 
 export const localStore = {
   getPrefs() {
-    return readJSON(KEYS.PREFS, { blindMode: true, sampleText: 'Typography is the art of arranging letters to make language clear, legible, and alive.' });
+    const prefs = readJSON(KEYS.PREFS, DEFAULT_PREFS);
+    return prefs && typeof prefs === 'object' && !Array.isArray(prefs)
+      ? { ...DEFAULT_PREFS, ...prefs, blindMode: prefs.blindMode !== false, sampleText: typeof prefs.sampleText === 'string' ? prefs.sampleText : DEFAULT_PREFS.sampleText }
+      : { ...DEFAULT_PREFS };
   },
   savePrefs(prefs) {
     return writeJSON(KEYS.PREFS, prefs);
   },
 
   getSession() {
-    return readJSON(KEYS.SESSION, null);
+    const session = readJSON(KEYS.SESSION, null);
+    return session && typeof session === 'object' && !Array.isArray(session) ? session : null;
   },
   saveSession(session) {
     return writeJSON(KEYS.SESSION, session);
@@ -59,10 +67,11 @@ export const localStore = {
   },
 
   getHistory() {
-    return readJSON(KEYS.HISTORY, []);
+    const history = readJSON(KEYS.HISTORY, []);
+    return Array.isArray(history) ? history.filter((item) => item && typeof item === 'object') : [];
   },
   addHistory(entry) {
-    const list = readJSON(KEYS.HISTORY, []);
+    const list = localStore.getHistory();
     const idx = list.findIndex((item) => item.id === entry.id);
     if (idx >= 0) list[idx] = entry;
     else list.unshift(entry);
@@ -70,15 +79,24 @@ export const localStore = {
     return writeJSON(KEYS.HISTORY, list.slice(0, 60));
   },
   deleteHistory(id) {
-    const list = readJSON(KEYS.HISTORY, []).filter((item) => item.id !== id);
+    const list = localStore.getHistory().filter((item) => item.id !== id);
     return writeJSON(KEYS.HISTORY, list);
+  },
+  clearHistory() {
+    try {
+      localStorage.removeItem(KEYS.HISTORY);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err };
+    }
   },
 
   getSavedGoogle() {
-    return readJSON(KEYS.SAVED_GF, []);
+    const saved = readJSON(KEYS.SAVED_GF, []);
+    return Array.isArray(saved) ? saved.filter((item) => item && typeof item === 'object' && typeof item.family === 'string') : [];
   },
   saveGoogle(fontMeta) {
-    const list = readJSON(KEYS.SAVED_GF, []);
+    const list = localStore.getSavedGoogle();
     if (!list.some((x) => x.family === fontMeta.family)) {
       list.unshift({
         id: `gf:${fontMeta.family}`,
@@ -94,15 +112,16 @@ export const localStore = {
     return writeJSON(KEYS.SAVED_GF, list);
   },
   removeSavedGoogle(family) {
-    const list = readJSON(KEYS.SAVED_GF, []).filter((x) => x.family !== family);
+    const list = localStore.getSavedGoogle().filter((x) => x.family !== family);
     return writeJSON(KEYS.SAVED_GF, list);
   },
 
   getFavorites() {
-    return readJSON(KEYS.FAVORITES, []);
+    const favorites = readJSON(KEYS.FAVORITES, []);
+    return Array.isArray(favorites) ? favorites.filter((id) => typeof id === 'string') : [];
   },
   toggleFavorite(id) {
-    const list = readJSON(KEYS.FAVORITES, []);
+    const list = localStore.getFavorites();
     const idx = list.indexOf(id);
     if (idx >= 0) list.splice(idx, 1);
     else list.unshift(id);
@@ -111,19 +130,21 @@ export const localStore = {
   },
 
   getRecents() {
-    return readJSON(KEYS.RECENTS, []);
+    const recents = readJSON(KEYS.RECENTS, []);
+    return Array.isArray(recents) ? recents.filter((item) => item && typeof item === 'object') : [];
   },
   pushRecent(item) {
-    const list = readJSON(KEYS.RECENTS, []).filter((x) => x.id !== item.id);
+    const list = localStore.getRecents().filter((x) => x.id !== item.id);
     list.unshift({ ...item, usedAt: new Date().toISOString() });
     return writeJSON(KEYS.RECENTS, list.slice(0, 16));
   },
 
   getDailyDone() {
-    return readJSON(KEYS.DAILY, {});
+    const daily = readJSON(KEYS.DAILY, {});
+    return daily && typeof daily === 'object' && !Array.isArray(daily) ? daily : {};
   },
   markDailyDone(dateKey, battleSummary) {
-    const map = readJSON(KEYS.DAILY, {});
+    const map = localStore.getDailyDone();
     map[dateKey] = battleSummary;
     return writeJSON(KEYS.DAILY, map);
   },
@@ -155,8 +176,18 @@ function openDB() {
         db.createObjectStore(STORE_FONTS, { keyPath: 'id' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error || new Error('Failed to open IndexedDB.'));
+  }).catch((err) => {
+    dbPromise = null;
+    throw err;
   });
   return dbPromise;
 }
@@ -194,9 +225,10 @@ export const fontDB = {
     const db = await openDB();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_FONTS, 'readwrite');
-      const req = tx.objectStore(STORE_FONTS).put(record);
-      req.onsuccess = () => resolve(record);
-      req.onerror = () => reject(req.error);
+      tx.objectStore(STORE_FONTS).put(record);
+      tx.oncomplete = () => resolve(record);
+      tx.onerror = () => reject(tx.error || new Error('Failed to save font.'));
+      tx.onabort = () => reject(tx.error || new Error('Saving font was aborted.'));
     });
   },
 
@@ -204,9 +236,10 @@ export const fontDB = {
     const db = await openDB();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_FONTS, 'readwrite');
-      const req = tx.objectStore(STORE_FONTS).delete(id);
-      req.onsuccess = () => resolve(true);
-      req.onerror = () => reject(req.error);
+      tx.objectStore(STORE_FONTS).delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('Failed to delete font.'));
+      tx.onabort = () => reject(tx.error || new Error('Deleting font was aborted.'));
     });
   },
 
@@ -222,9 +255,10 @@ export const fontDB = {
       const db = await openDB();
       return await new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_FONTS, 'readwrite');
-        const req = tx.objectStore(STORE_FONTS).clear();
-        req.onsuccess = () => resolve(true);
-        req.onerror = () => reject(req.error);
+        tx.objectStore(STORE_FONTS).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Failed to clear saved fonts.'));
+        tx.onabort = () => reject(tx.error || new Error('Clearing saved fonts was aborted.'));
       });
     } catch {
       return false;

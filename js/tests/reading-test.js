@@ -1,7 +1,7 @@
 // CHALLENGE 02 — Speed Reading (randomized passages, independent timers, comprehension quiz)
 import { READING_PASSAGES } from '../challenge-generator.js';
 import { getDisplayLabel, persistSession, state } from '../state.js';
-import { clear, formatTimeMs, h, icon, refreshIcons, round1, shuffle } from '../utilities.js';
+import { clear, formatTimeMs, h, icon, refreshIcons, round1, shuffle, toast } from '../utilities.js';
 
 export function renderReadingTest(sectionBody, { onUpdateStatus }) {
   const rd = state.responses.ch02_reading;
@@ -138,6 +138,11 @@ export function renderReadingTest(sectionBody, { onUpdateStatus }) {
             type: 'button',
             className: `btn btn--${slot.toLowerCase()}`,
             onClick: () => {
+              const unanswered = passage.questions.filter((q) => slotData.answers[q.id] == null).length;
+              if (unanswered > 0) {
+                toast(`Answer all ${passage.questions.length} questions first.`, 'info');
+                return;
+              }
               let correct = 0;
               passage.questions.forEach((q) => {
                 if (slotData.answers[q.id] === q.answer) correct++;

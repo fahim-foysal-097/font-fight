@@ -309,6 +309,24 @@ export function renderBattleArena(container, { navigate }) {
       onReveal: () => {
         renderRail();
         renderSpecimenSection();
+        // Refresh all Quiz sections that show A/B badges (skip ch02 if a timer is actively running)
+        const rd = state.responses.ch02_reading;
+        const timerActive = Boolean((rd?.A?.startMs && !rd?.A?.endMs) || (rd?.B?.startMs && !rd?.B?.endMs));
+        const quizRemap = [
+          ['ch01_readability', renderReadabilityTest],
+          ...(timerActive ? [] : [['ch02_reading', renderReadingTest]]),
+          ['ch03_tiny', renderTinyTextTest],
+          ['ch04_numbers', renderNumberTest],
+          ['ch05_personality', renderPersonalityTest],
+          ['ch06_logo', renderLogoBattle],
+          ['ch07_poster', renderPosterBattle],
+          ['ch08_usecase', renderUseCaseCompetition],
+          ['ch09_ui', renderUITest],
+        ];
+        quizRemap.forEach(([id, fn]) => {
+          const targetBody = document.getElementById(`sec-${id}`)?.children?.[1];
+          if (targetBody) fn(targetBody, { onUpdateStatus: updateStatus });
+        });
         toast('Identities revealed!', 'ok');
       },
     });
@@ -332,10 +350,16 @@ export function renderBattleArena(container, { navigate }) {
       onReveal: () => {
         renderRail();
         renderSpecimenSection();
-        // Re-render showcase sections that display A/B labels so everything unmasks cleanly
+        // Re-render every showcase section that displays A/B labels so everything unmasks cleanly
         const remap = [
+          ['ch01_readability', renderShowcaseReadability],
+          ['ch02_reading', renderShowcaseReadingColumn],
+          ['ch04_numbers', renderShowcaseNumbers],
           ['ch_overlay', renderShowcaseOverlay],
           ['ch_darkmode', renderShowcaseDarkMode],
+          ['ch06_logo', renderShowcaseLogos],
+          ['ch07_poster', renderShowcasePosters],
+          ['ch09_ui', renderShowcaseUI],
           ['ch_mockups', renderShowcaseMockups],
           ['ch_pairing', renderShowcasePairing],
           ['ch11_auto', renderShowcaseAutoMetrics],

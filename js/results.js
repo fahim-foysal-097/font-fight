@@ -1,12 +1,12 @@
 // Step 4: The Verdict — award report, charts, font dossier, PNG/PDF/JSON export, history save
 import { PERSONALITY_TRAITS } from './challenge-generator.js';
 import { googleFontsPageUrl, pickRandomPair } from './font-catalogue.js';
-import { applyContestantCssVars, loadGoogleFontFull } from './font-loader.js';
+import { applyContestantCssVars, loadFontFromDirectUrl, loadGoogleFontFull, loadUploadedFontFromBuffer } from './font-loader.js';
 import { selectGoogleFont } from './font-picker.js';
 import { computeBattleResults } from './scoring-engine.js';
 import { buildShareUrl } from './sharing.js';
 import { persistSession, resetBattleProgress, state } from './state.js';
-import { localStore } from './storage.js';
+import { fontDB, localStore } from './storage.js';
 import { chooseBattleModeDialog, clear, h, icon, openInfoDialog, refreshIcons, sanitizeCsvOrFilename, toast } from './utilities.js';
 import { renderBarChart, renderRadarChart } from './charts.js';
 
@@ -38,6 +38,23 @@ export function renderResultsView(container, { navigate }) {
   if (snapshot) {
     if (fontA.source === 'google') loadGoogleFontFull(fontA).then((r) => { if (r.ok) { fontA.cssFamily = r.cssFamily; fontA.status = 'loaded'; applyContestantCssVars(page, fontA, fontB); } });
     if (fontB.source === 'google') loadGoogleFontFull(fontB).then((r) => { if (r.ok) { fontB.cssFamily = r.cssFamily; fontB.status = 'loaded'; applyContestantCssVars(page, fontA, fontB); } });
+    [fontA, fontB].forEach((font) => {
+      if (font.source === 'upload' && font.id) {
+        fontDB.get(font.id).then(async (record) => {
+          if (!record) return;
+          const loaded = await loadUploadedFontFromBuffer(record);
+          font.cssFamily = loaded.cssFamily;
+          font.status = 'loaded';
+          applyContestantCssVars(page, fontA, fontB);
+        }).catch(() => {});
+      } else if (font.source === 'url' && font.sourceUrl) {
+        loadFontFromDirectUrl(font.sourceUrl, font.displayName || font.family).then((loaded) => {
+          font.cssFamily = loaded.cssFamily;
+          font.status = 'loaded';
+          applyContestantCssVars(page, fontA, fontB);
+        }).catch(() => {});
+      }
+    });
   } else {
     // Reveal identities at the verdict
     state.responses.ch10_impression.revealed = true;

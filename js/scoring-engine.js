@@ -230,6 +230,7 @@ export function computeBattleResults(responses, { traitLabels = {}, nameA = 'Fon
   pushEdge(numbers.winner, `Clearer confusable glyphs (${numbers.a}% vs ${numbers.b}%).`, `Clearer confusable glyphs (${numbers.b}% vs ${numbers.a}%).`);
   pushEdge(brandTally.winner, `Won logo & brand contexts (${brandTally.a}–${brandTally.b}).`, `Won logo & brand contexts (${brandTally.b}–${brandTally.a}).`);
   pushEdge(posterTally.winner, `Stronger poster presence (${posterTally.a}–${posterTally.b}).`, `Stronger poster presence (${posterTally.b}–${posterTally.a}).`);
+  pushEdge(usecaseTally.winner, `Won more use-case briefs (${usecaseTally.a}–${usecaseTally.b}).`, `Won more use-case briefs (${usecaseTally.b}–${usecaseTally.a}).`);
   pushEdge(uiTally.winner, `Preferred for UI & microcopy (${uiTally.a}–${uiTally.b}).`, `Preferred for UI & microcopy (${uiTally.b}–${uiTally.a}).`);
   pushEdge(readSubj.winner, `Felt more comfortable for extended reading.`, `Felt more comfortable for extended reading.`);
 

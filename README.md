@@ -2,12 +2,12 @@
 
 *Not all fonts are created equal.*
 
-Pit two typefaces against each other across ten setups — readability, editorial columns, tiny text survival, lookalike glyphs, voice & mood, logos, posters, use-cases, UI microcopy, and a blind reveal.
+Pit two typefaces against each other across readability, editorial columns, tiny text survival, lookalike glyphs, onion-skin overlays, dark mode contrast, voice & mood, logos, posters, use-cases, UI microcopy, real-world mockups, pairing previews, and a blind reveal.
 
 Before every matchup, a popup asks which format you want:
 
-- **Showcase (default):** Pure side-by-side comparison across all ten setups — no quizzes, timers, or scores.
-- **Quiz:** The full interactive battle with reading timer, comprehension checks, transcription tests, votes, radar chart, and final verdict.
+- **Showcase (default):** Pure side-by-side comparison across **15 setups** — no quizzes, timers, or scores — ending with an **Automated Optical Check** (with an objective winner breakdown, Canvas guide diagrams, pixel-overlap masks, and a 1-click **Battle Card PNG** export).
+- **Quiz:** The full interactive **10-round** battle with reading timer, comprehension checks, transcription tests, votes, radar chart, and final verdict.
 
 Pick from a bundled snapshot of 520 popular Google Fonts (or type any exact Google Fonts family name to load it directly), upload your own `.woff2` / `.woff` / `.ttf` / `.otf` files, roll random rivals, or mix sources freely. Everything runs directly in your browser.
 

@@ -16,6 +16,7 @@ async function getChart() {
       .then((m) => m.default || m.Chart || m)
       .catch((err) => {
         console.warn('Chart.js CDN could not load:', err);
+        chartModulePromise = null;
         return null;
       });
   }

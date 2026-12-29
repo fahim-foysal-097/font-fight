@@ -84,7 +84,7 @@ export function renderLandingView(container, { navigate }) {
         h('div', { className: 'mono muted', style: { fontSize: '0.72rem' } }, 'Serif · Display · Uploaded')
       ),
       h('div', { className: 'hero-vs-bar' },
-        h('span', null, 'VS — 10 ROUNDS'),
+        h('span', null, 'VS — 15 SHOWCASE · 10 QUIZ'),
         h('button', {
           type: 'button',
           className: 'link-btn',
@@ -123,7 +123,7 @@ export function renderLandingView(container, { navigate }) {
       h('span', { className: 'mono muted', style: { fontSize: '0.7rem', letterSpacing: '0.1em' } }, 'EVERY MATCHUP'),
       h('h2', null, 'Not all fonts are created equal.'),
       h('p', { className: 'muted', style: { margin: '0', maxWidth: '38ch' } },
-        'Pick Showcase to compare freely, or Quiz to test and score both fonts across the exact same ten setups.'
+        'Pick Showcase to compare across 15 setups freely, or Quiz to test and score both fonts across 10 interactive rounds.'
       )
     ),
     h('div', { className: 'teaser-rounds' },
@@ -324,7 +324,15 @@ export async function renderCollectionView(container, { navigate }) {
                     onClick: async () => {
                       const next = window.prompt('Rename font:', rec.displayName);
                       if (next && next.trim()) {
-                        await fontDB.rename(rec.id, next.trim());
+                        const cleanName = next.trim();
+                        await fontDB.rename(rec.id, cleanName);
+                        ['contestantA', 'contestantB'].forEach((k) => {
+                          if (state[k]?.id === rec.id) {
+                            state[k].displayName = cleanName;
+                            state[k].family = cleanName;
+                          }
+                        });
+                        persistSession();
                         rerender();
                       }
                     },
@@ -476,7 +484,7 @@ export function renderHistoryView(container, { navigate }) {
                   confirmLabel: 'Clear History',
                 });
                 if (ok) {
-                  localStorage.removeItem('ff_v1_history');
+                  localStore.clearHistory();
                   rerender();
                 }
               },
@@ -501,7 +509,7 @@ export function renderHistoryView(container, { navigate }) {
         history.map((item) => {
           const nA = item.fontA?.displayName || item.fontA?.family || 'Font A';
           const nB = item.fontB?.displayName || item.fontB?.family || 'Font B';
-          const wLabel = item.summary?.winner === 'A' ? nA : item.summary?.winner === 'B' ? nB : 'Draw';
+          const wLabel = item.summary?.winner === 'A' ? nA : item.summary?.winner === 'B' ? nB : item.summary?.winner === 'none' ? 'Incomplete' : 'Draw';
           return h('div', { className: 'card-row' },
             h('div', { style: { display: 'grid', gap: '0.2rem' } },
               h('div', { style: { fontSize: '1.1rem', fontWeight: '700' } }, `${nA} `, h('span', { className: 'editorial muted' }, 'vs'), ` ${nB}`),

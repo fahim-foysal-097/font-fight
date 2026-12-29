@@ -1,7 +1,7 @@
 // CHALLENGE 03 — Tiny Text Survival (18px -> 8px CSS px ladder + transcription test + decay curve)
 import { generateTinyStrings, TINY_LADDER_COPY, TINY_SIZES } from '../challenge-generator.js';
 import { getDisplayLabel, persistSession, state } from '../state.js';
-import { clear, compareTranscription, h, icon, refreshIcons } from '../utilities.js';
+import { clear, compareTranscription, h, icon, refreshIcons, toast } from '../utilities.js';
 import { renderLineChart } from '../charts.js';
 
 export function renderTinyTextTest(sectionBody, { onUpdateStatus }) {
@@ -116,6 +116,11 @@ export function renderTinyTextTest(sectionBody, { onUpdateStatus }) {
           type: 'button',
           className: 'btn btn--primary',
           onClick: () => {
+            const hasAny = tiny.rounds.some((r) => (r.typedA || '').trim() || (r.typedB || '').trim());
+            if (!hasAny) {
+              toast('Type at least one string before scoring.', 'info');
+              return;
+            }
             tiny.rounds.forEach((r) => {
               const resA = compareTranscription(r.targetA, r.typedA || '', { caseSensitive: false });
               const resB = compareTranscription(r.targetB, r.typedB || '', { caseSensitive: false });

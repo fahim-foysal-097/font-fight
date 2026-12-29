@@ -17,6 +17,10 @@ const panelTabs = { A: 'google', B: 'google' };
 const panelSearch = { A: '', B: '' };
 const panelCategory = { A: 'all', B: 'all' };
 
+function isCurrentSelection(key, selection) {
+  return state[key] === selection;
+}
+
 export async function renderSetupView(container, { navigate, shareNotice = null }) {
   clear(container);
 
@@ -484,10 +488,12 @@ function buildUploadTab(slot, redraw) {
 
   const handleFile = async (file) => {
     if (!file) return;
-    state[key] = { ...createEmptySlot(slot), source: 'upload', status: 'loading', fileName: file.name };
+    const selection = { ...createEmptySlot(slot), source: 'upload', status: 'loading', fileName: file.name };
+    state[key] = selection;
     redraw();
     try {
       const loaded = await loadUploadedFontFile(file, { otherHash: state[otherKey].hash });
+      if (!isCurrentSelection(key, selection)) return;
       state[key] = {
         ...createEmptySlot(slot),
         ...loaded,
@@ -500,6 +506,7 @@ function buildUploadTab(slot, redraw) {
       }
       persistSession();
     } catch (err) {
+      if (!isCurrentSelection(key, selection)) return;
       state[key] = {
         ...createEmptySlot(slot),
         source: 'upload',
@@ -595,14 +602,17 @@ function buildUrlTab(slot, redraw) {
       onClick: async () => {
         const val = urlInput.value.trim();
         if (!val) return;
-        state[key] = { ...createEmptySlot(slot), source: 'url', status: 'loading' };
+        const selection = { ...createEmptySlot(slot), source: 'url', status: 'loading' };
+        state[key] = selection;
         redraw();
         try {
           const loaded = await loadFontFromDirectUrl(val, nameInput.value);
+          if (!isCurrentSelection(key, selection)) return;
           state[key] = { ...createEmptySlot(slot), ...loaded, slot };
           persistSession();
           toast(`Loaded ${loaded.displayName}.`, 'ok');
         } catch (err) {
+          if (!isCurrentSelection(key, selection)) return;
           state[key] = { ...createEmptySlot(slot), source: 'url', status: 'error', error: err.message };
           toast(err.message, 'err', 4200);
         }
@@ -695,7 +705,7 @@ export async function selectGoogleFont(slot, fontMeta) {
   const key = slot === 'A' ? 'contestantA' : 'contestantB';
   const defaultWeight = fontMeta.weights?.includes(400) ? 400 : (fontMeta.weights?.[0] || 400);
 
-  state[key] = {
+  const selection = {
     ...createEmptySlot(slot),
     id: `gf:${fontMeta.family}`,
     source: 'google',
@@ -711,8 +721,10 @@ export async function selectGoogleFont(slot, fontMeta) {
     axisValues: {},
     status: 'loading',
   };
+  state[key] = selection;
 
   const res = await loadGoogleFontFull(fontMeta);
+  if (!isCurrentSelection(key, selection)) return;
   if (res.ok) {
     state[key].cssFamily = res.cssFamily;
     state[key].status = 'loaded';

@@ -1,11 +1,11 @@
 // Main app bootstrap, hash router, session restore, and global controls
 import { findFontByFamily, loadCatalogue } from './font-catalogue.js';
-import { loadGoogleFontFull } from './font-loader.js';
+import { loadFontFromDirectUrl, loadGoogleFontFull } from './font-loader.js';
 import { renderBattleArena } from './battle-engine.js';
 import { renderSetupView, selectGoogleFont } from './font-picker.js';
 import { renderResultsView } from './results.js';
 import { parseShareParams } from './sharing.js';
-import { createEmptyResponses, createEmptySlot, resetBattleProgress, state } from './state.js';
+import { createEmptyResponses, createEmptySlot, persistSession, resetBattleProgress, state } from './state.js';
 import { fontDB, localStore } from './storage.js';
 import { renderCollectionView, renderDailyView, renderHistoryView, renderLandingView, renderLeaderboardView } from './views.js';
 import { confirmDialog, refreshIcons, setLucide, toast } from './utilities.js';
@@ -80,6 +80,13 @@ async function restoreSessionIfNeeded() {
       } else {
         state[slotKey] = { ...createEmptySlot(data.slot), ...data, status: 'error', error: `"${data.displayName || data.family}" was an unsaved local upload. Re-upload it to restore.` };
       }
+    } else if (data.source === 'url' && data.sourceUrl) {
+      try {
+        const loaded = await loadFontFromDirectUrl(data.sourceUrl, data.displayName || data.family);
+        state[slotKey] = { ...createEmptySlot(data.slot), ...data, ...loaded, slot: data.slot, status: 'loaded' };
+      } catch (err) {
+        state[slotKey] = { ...createEmptySlot(data.slot), ...data, status: 'error', error: err.message || 'Direct URL font could not reload.' };
+      }
     }
   };
 
@@ -117,6 +124,7 @@ async function applyShareParams(query) {
     notices.push(`Corner B used a local upload ("${share.bLocal}"). Upload your own copy to recreate this matchup.`);
   }
 
+  persistSession();
   return notices.length ? notices.join(' ') : null;
 }
 
@@ -191,7 +199,13 @@ function bindGlobalControls() {
     if (ok) {
       localStore.clearAll();
       await fontDB.clear();
+      state.blindMode = true;
+      state.setupSampleText = 'Typography is the art of arranging letters to make language clear, legible, and alive.';
+      state.prefs = { blindMode: true, sampleText: state.setupSampleText };
       resetBattleProgress({ keepFonts: false, newBattleId: true });
+      // resetBattleProgress persists the cleared in-memory session; remove it again so
+      // Clear local data really leaves storage empty after the reset.
+      localStore.clearAll();
       toast('All local data cleared.', 'ok');
       navigate('/');
       renderCurrentRoute();

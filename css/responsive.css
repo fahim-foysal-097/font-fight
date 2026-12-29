@@ -71,7 +71,10 @@
   }
 
   .size-step {
-    grid-template-columns: 52px 1fr;
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .size-step__label {
+    grid-row: 1 / span 2;
   }
   .size-step__cell--a {
     border-right: none;

@@ -101,7 +101,7 @@ export function renderReadabilityTest(sectionBody, { onUpdateStatus }) {
           value: r.preferred,
           onChange: (v) => {
             r.preferred = v;
-            if (v) onUpdateStatus('ch01_readability', 'done');
+            onUpdateStatus('ch01_readability', v ? 'done' : 'pending');
             persistSession();
             rerender();
           },
@@ -158,7 +158,7 @@ export function renderPersonalityTest(sectionBody, { onUpdateStatus }) {
               if (v) votes[trait.id] = v;
               else delete votes[trait.id];
               const answered = Object.keys(votes).length;
-              if (answered >= 6) onUpdateStatus('ch05_personality', 'done');
+              onUpdateStatus('ch05_personality', answered >= 6 ? 'done' : 'pending');
               persistSession();
               rerender();
             },
@@ -296,7 +296,7 @@ export function renderLogoBattle(sectionBody, { onUpdateStatus }) {
             ['A', 'B'].map((slot) =>
               h('div', {
                 className: `font-slot-${slot.toLowerCase()} cmp-${slot.toLowerCase()}`,
-                style: { border: '1px solid var(--rule)', background: '#fff', padding: '0.75rem 0.5rem', textAlign: 'center', fontSize: '1.15rem', letterSpacing: '0.04em' },
+                style: { border: '1px solid var(--rule)', background: '#fff', padding: '0.75rem 0.5rem', textAlign: 'center', fontSize: '1.15rem', letterSpacing: '0.04em', overflowWrap: 'anywhere' },
               }, ctx.word)
             )
           ),
@@ -305,7 +305,7 @@ export function renderLogoBattle(sectionBody, { onUpdateStatus }) {
             onChange: (v) => {
               if (v) logo.votes[ctx.id] = v;
               else delete logo.votes[ctx.id];
-              if (Object.keys(logo.votes).length >= 3) onUpdateStatus('ch06_logo', 'done');
+              onUpdateStatus('ch06_logo', Object.keys(logo.votes).length >= 3 ? 'done' : 'pending');
               persistSession();
               rerender();
             },
@@ -336,7 +336,7 @@ export function renderPosterBattle(sectionBody, { onUpdateStatus }) {
             onChange: (v) => {
               if (v) posterState.votes[p.id] = v;
               else delete posterState.votes[p.id];
-              if (Object.keys(posterState.votes).length >= 2) onUpdateStatus('ch07_poster', 'done');
+              onUpdateStatus('ch07_poster', Object.keys(posterState.votes).length >= 2 ? 'done' : 'pending');
               persistSession();
               rerender();
             },
@@ -396,7 +396,7 @@ export function renderUseCaseCompetition(sectionBody, { onUpdateStatus }) {
             onChange: (v) => {
               if (v) uc.votes[item.id] = v;
               else delete uc.votes[item.id];
-              if (Object.keys(uc.votes).length >= 6) onUpdateStatus('ch08_usecase', 'done');
+              onUpdateStatus('ch08_usecase', Object.keys(uc.votes).length >= 6 ? 'done' : 'pending');
               persistSession();
               rerender();
             },
@@ -479,7 +479,7 @@ export function renderUITest(sectionBody, { onUpdateStatus }) {
             onChange: (v) => {
               if (v) ui.votes[c.id] = v;
               else delete ui.votes[c.id];
-              if (Object.keys(ui.votes).length >= 3) onUpdateStatus('ch09_ui', 'done');
+              onUpdateStatus('ch09_ui', Object.keys(ui.votes).length >= 3 ? 'done' : 'pending');
               persistSession();
               rerender();
             },

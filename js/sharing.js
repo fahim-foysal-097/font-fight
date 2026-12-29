@@ -33,12 +33,16 @@ export function parseShareParams(queryString) {
   if (!params.has('a') && !params.has('b') && !params.has('a_local') && !params.has('b_local')) {
     return null;
   }
+  const parseWeight = (value) => {
+    const weight = Number(value);
+    return Number.isInteger(weight) && weight >= 1 && weight <= 1000 ? weight : 400;
+  };
   return {
     aFamily: params.get('a'),
-    aWeight: params.get('aw') ? Number(params.get('aw')) : 400,
+    aWeight: params.has('aw') ? parseWeight(params.get('aw')) : 400,
     aLocal: params.get('a_local'),
     bFamily: params.get('b'),
-    bWeight: params.get('bw') ? Number(params.get('bw')) : 400,
+    bWeight: params.has('bw') ? parseWeight(params.get('bw')) : 400,
     bLocal: params.get('b_local'),
     blindMode: params.get('blind') !== '0',
   };

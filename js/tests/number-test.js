@@ -6,7 +6,7 @@ import {
   NUMBER_REAL_EXAMPLES,
 } from '../challenge-generator.js';
 import { getDisplayLabel, persistSession, state } from '../state.js';
-import { clear, compareTranscription, h, icon, refreshIcons } from '../utilities.js';
+import { clear, compareTranscription, h, icon, refreshIcons, toast } from '../utilities.js';
 import { renderBarChart } from '../charts.js';
 
 export function renderNumberTest(sectionBody, { onUpdateStatus }) {
@@ -50,8 +50,8 @@ export function renderNumberTest(sectionBody, { onUpdateStatus }) {
             h('span', { className: 'muted', style: { fontSize: '0.74rem' } }, g.note)
           ),
           h('div', { className: `glyph-card__pair ${tabCls}` },
-            h('div', { className: 'font-slot-a', style: { borderRight: '1px dashed var(--rule)', color: 'var(--a-deep)' } }, g.sample.split(' ')[0]),
-            h('div', { className: 'font-slot-b', style: { color: 'var(--b-deep)' } }, g.sample.split(' ')[0])
+            h('div', { className: 'font-slot-a cmp-a', style: { borderRight: '1px dashed var(--rule)', color: 'var(--a-deep)' } }, g.sample.split(' ')[0]),
+            h('div', { className: 'font-slot-b cmp-b', style: { color: 'var(--b-deep)' } }, g.sample.split(' ')[0])
           )
         )
       );
@@ -168,6 +168,11 @@ export function renderNumberTest(sectionBody, { onUpdateStatus }) {
         className: 'btn btn--primary',
         style: { justifySelf: 'start' },
         onClick: () => {
+          const hasAny = nt.items.some((it) => (it.typedA || '').trim() || (it.typedB || '').trim());
+          if (!hasAny) {
+            toast('Type at least one glyph sequence before scoring.', 'info');
+            return;
+          }
           nt.items.forEach((it) => {
             it.resA = compareTranscription(it.target, it.typedA || '', { caseSensitive: true });
             it.resB = compareTranscription(it.target, it.typedB || '', { caseSensitive: true });

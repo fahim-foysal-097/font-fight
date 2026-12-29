@@ -6,6 +6,44 @@ const loadedFontFaces = new Map();
 const sessionBlobs = new Map(); // slot/id -> { buffer, fileName, ext, hash }
 
 const ALLOWED_EXTS = ['woff2', 'woff', 'ttf', 'otf'];
+const MAX_FONT_BYTES = 25 * 1024 * 1024;
+
+async function readFontResponse(res) {
+  const declaredLength = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_FONT_BYTES) {
+    throw new Error('Font file is larger than 25 MB. Please use a smaller font file.');
+  }
+  if (!res.body?.getReader) {
+    const buffer = await res.arrayBuffer();
+    if (buffer.byteLength > MAX_FONT_BYTES) throw new Error('Font file is larger than 25 MB. Please use a smaller font file.');
+    return buffer;
+  }
+
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_FONT_BYTES) {
+        await reader.cancel();
+        throw new Error('Font file is larger than 25 MB. Please use a smaller font file.');
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const buffer = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return buffer.buffer;
+}
 
 /**
  * Verify binary magic bytes for real font containers so disguised/corrupt files fail cleanly.
@@ -111,7 +149,11 @@ export async function loadGoogleFontFull(fontMeta) {
     await injectStylesheet(primaryUrl);
   } catch {
     if (primaryUrl !== simpleUrl) {
-      await injectStylesheet(simpleUrl);
+      try {
+        await injectStylesheet(simpleUrl);
+      } catch {
+        return { ok: false, error: `Could not load "${fontMeta.family}" from Google Fonts. Check the exact spelling.` };
+      }
     } else {
       return { ok: false, error: `Could not load "${fontMeta.family}" from Google Fonts. Check the exact spelling.` };
     }
@@ -127,9 +169,15 @@ export async function loadGoogleFontFull(fontMeta) {
 
     if (!isActuallyLoaded) {
       // One retry with simplified URL
-      await injectStylesheet(simpleUrl);
-      const retryFaces = await document.fonts.load(`400 16px "${fontMeta.family}"`);
-      const retryOk = retryFaces.some((f) => f.status === 'loaded');
+      let retryFaces = [];
+      try {
+        await injectStylesheet(simpleUrl);
+        retryFaces = await document.fonts.load(`400 16px "${fontMeta.family}"`);
+      } catch {
+        return { ok: false, error: `Could not verify "${fontMeta.family}" from Google Fonts; showing system fallback.` };
+      }
+      const retryOk = retryFaces.some((f) => f.status === 'loaded') ||
+        Array.from(document.fonts).some((f) => f.family.replace(/["']/g, '') === fontMeta.family && f.status === 'loaded');
       if (!retryOk) {
         return { ok: false, error: `"${fontMeta.family}" did not report as loaded; showing system fallback.` };
       }
@@ -146,7 +194,7 @@ export async function loadUploadedFontFile(file, { customName = null, otherHash 
   if (!ALLOWED_EXTS.includes(ext)) {
     throw new Error(`Unsupported format ".${ext || '?'}". Use .woff2, .woff, .ttf, or .otf.`);
   }
-  if (file.size > 25 * 1024 * 1024) {
+  if (file.size > MAX_FONT_BYTES) {
     throw new Error('File is larger than 25 MB. Please use a smaller font file.');
   }
 
@@ -233,7 +281,7 @@ export async function loadFontFromDirectUrl(urlString, customName = null) {
     throw new Error(`Server returned HTTP ${res.status} for that font URL.`);
   }
 
-  const buffer = await res.arrayBuffer();
+  const buffer = await readFontResponse(res);
   const fileName = parsed.pathname.split('/').pop() || 'remote-font.woff2';
   const format = detectFontFormat(buffer, fileName);
   if (!format) {
