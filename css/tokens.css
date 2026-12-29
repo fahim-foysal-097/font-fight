@@ -1,0 +1,52 @@
+/* Design tokens — Archival Paper / Vermilion vs Cobalt */
+:root {
+  --paper: #F4EFE6;
+  --paper-soft: #FAF7F1;
+  --paper-deep: #E8E0D2;
+  --ink: #111110;
+  --ink-soft: #3B3833;
+  --ink-muted: #666057;
+  --rule: #C7BEB0;
+  --rule-strong: #111110;
+
+  /* Corner colors */
+  --a-color: #E63B1E;
+  --a-deep: #B82910;
+  --a-tint: rgba(230, 59, 30, 0.08);
+  --a-tint-strong: rgba(230, 59, 30, 0.16);
+
+  --b-color: #1B4DFF;
+  --b-deep: #1035C4;
+  --b-tint: rgba(27, 77, 255, 0.08);
+  --b-tint-strong: rgba(27, 77, 255, 0.16);
+
+  /* Winner & status accents */
+  --lime: #C8FF2E;
+  --lime-ink: #111110;
+  --ok: #137A48;
+  --warn: #A85B00;
+  --err: #B81D13;
+
+  /* UI typefaces */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Dynamic contestant families (set inline on arena/setup roots) */
+  --font-a: Georgia, serif;
+  --font-b: system-ui, sans-serif;
+
+  /* Spacing & sizing */
+  --max-w: 1420px;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --header-h: 58px;
+  --radius: 2px;
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-sm: 2px 2px 0 var(--ink);
+  --shadow-hard-a: 4px 4px 0 var(--a-color);
+  --shadow-hard-b: 4px 4px 0 var(--b-color);
+
+  /* Transitions */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 180ms;
+}

@@ -1,0 +1,213 @@
+/* Contestant slot binding */
+.font-slot-a {
+  font-family: var(--font-a);
+  font-style: var(--font-a-style, normal);
+  font-weight: var(--font-a-weight, 400);
+  font-variation-settings: var(--font-a-axes, normal);
+}
+
+.font-slot-b {
+  font-family: var(--font-b);
+  font-style: var(--font-b-style, normal);
+  font-weight: var(--font-b-weight, 400);
+  font-variation-settings: var(--font-b-axes, normal);
+}
+
+.tabular-on {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tabular-off {
+  font-variant-numeric: proportional-nums oldstyle-nums;
+}
+
+/* Specimen ramp */
+.specimen-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-soft);
+}
+
+.specimen-pane {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
+.specimen-pane--a {
+  border-right: 1.5px solid var(--ink);
+  border-top: 5px solid var(--a-color);
+}
+
+.specimen-pane--b {
+  border-top: 5px solid var(--b-color);
+}
+
+.specimen-headline {
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.specimen-lead {
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  line-height: 1.45;
+  margin: 0 0 1.5rem;
+  max-width: 46ch;
+}
+
+.specimen-alphabet {
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  margin-top: 1rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.specimen-symbols {
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.specimen-ramp {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ramp-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ramp-row__size {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.ramp-row__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weight-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.25rem;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
+.weight-chip {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.weight-chip span:first-child {
+  font-size: 1.4rem;
+}
+.weight-chip span:last-child {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  margin-top: 0.2rem;
+}
+
+/* Measure comparison */
+.measure-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.measure-cell {
+  background: var(--paper-soft);
+  padding: 1.25rem;
+  min-width: 0;
+}
+.measure-sample {
+  margin: 0.6rem 0 0;
+  line-height: 1.55;
+}
+.measure-narrow { max-width: 28ch; }
+.measure-ideal { max-width: 58ch; }
+.measure-wide { max-width: 78ch; }
+
+/* Readability */
+.read-box {
+  background: var(--paper-soft);
+  border: 1px solid var(--rule);
+  padding: 1.25rem;
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.read-box h4 {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+.read-box p {
+  margin: 0;
+}
+.read-box .dense {
+  font-size: 13.5px;
+  line-height: 1.38;
+}
+.read-box .long {
+  font-size: 16px;
+  line-height: 1.68;
+}
+
+/* Tiny text survival */
+.size-ladder {
+  display: grid;
+  gap: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-soft);
+  min-width: 0;
+  overflow: hidden;
+}
+.size-step {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.size-step:last-child { border-bottom: none; }
+.size-step__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.9rem 0.6rem;
+  border-right: 1px solid var(--rule);
+  background: var(--paper-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+.size-step__cell {
+  padding: 0.85rem 1rem;
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.size-step__cell--a { border-right: 1px solid var(--rule); }
