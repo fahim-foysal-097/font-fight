@@ -354,7 +354,7 @@ function buildGoogleTab(slot, redraw) {
   const populateList = () => {
     clear(listEl);
     const query = panelSearch[slot].trim();
-    const matches = searchFonts({ query, category: panelCategory[slot], limit: 90 });
+    const matches = searchFonts({ query, category: panelCategory[slot] });
     const hasExactMatch = query && matches.some((f) => f.family.toLowerCase() === query.toLowerCase());
 
     if (!matches.length && !query) {
@@ -396,7 +396,7 @@ function buildGoogleTab(slot, redraw) {
     }
 
     if (!matches.length) {
-      listEl.appendChild(h('div', { className: 'muted', style: { padding: '0.75rem 1rem', fontSize: '0.82rem' } }, 'Not in the bundled 520 — use the direct button above to load any exact Google Fonts family.'));
+      listEl.appendChild(h('div', { className: 'muted', style: { padding: '0.75rem 1rem', fontSize: '0.82rem' } }, 'Not in the bundled catalogue — use the direct button above to load an exact Google Fonts family.'));
       return;
     }
 
@@ -444,7 +444,7 @@ function buildGoogleTab(slot, redraw) {
   const searchInput = h('input', {
     type: 'search',
     className: 'input',
-    placeholder: 'Search 500+ Google Fonts…',
+    placeholder: 'Search Google Fonts…',
     value: panelSearch[slot],
     onInput: debounce((e) => {
       panelSearch[slot] = e.target.value;

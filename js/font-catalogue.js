@@ -49,7 +49,7 @@ export function findFontByFamily(family) {
   return getAllFonts().find((f) => f.family.toLowerCase() === target) || null;
 }
 
-export function searchFonts({ query = '', category = 'all', limit = 120 } = {}) {
+export function searchFonts({ query = '', category = 'all' } = {}) {
   const q = query.trim().toLowerCase();
   let list = getAllFonts();
 
@@ -63,7 +63,7 @@ export function searchFonts({ query = '', category = 'all', limit = 120 } = {}) 
     list = list.filter((f) => f.family.toLowerCase().includes(q) || f.category.includes(q));
   }
 
-  return list.slice(0, limit);
+  return list;
 }
 
 export function pickRandomFont({ excludeFamilies = [], category = 'all', rand = Math.random } = {}) {
